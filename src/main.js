@@ -48,6 +48,7 @@ import {
   metronomeVolumeControl,
 } from "./music";
 import { setClickVolume, setPlaybackVolume } from "./instrument";
+import { setLanguage, t, keyName, typeName, levelName, localizeModules } from "./i18n";
 const icons = {
   Piano,
   Music,
@@ -88,6 +89,9 @@ const db = JSON.parse(
   localStorage.pianora || '{"done":{},"saved":[],"last":{},"speed":60}',
 );
 const save = () => (localStorage.pianora = JSON.stringify(db));
+setLanguage(db.language);
+localizeModules(modules);
+document.title = t("pageTitle");
 db.metronomeVolume ??= 100;
 db.playbackVolume ??= 100;
 setClickVolume(db.metronomeVolume / 100);
@@ -137,8 +141,8 @@ const mark = (m) =>
   (db.saved.includes(m.id) ? "on" : "") +
   '" data-save="' +
   m.id +
-  '" aria-label="Bookmark ' +
-  m.title +
+  '" aria-label="' +
+  t("bookmark", { title: m.title }) +
   '" aria-pressed="' +
   db.saved.includes(m.id) +
   '">' +
@@ -162,11 +166,11 @@ function setupFloatingPlay() {
   button.hidden = true;
   button.onclick = () => play.click();
   const update = () => {
-    const playing = play.textContent === "Pause";
-    button.textContent = playing ? "Pause" : "Play";
+    const playing = play.textContent === t("pause");
+    button.textContent = playing ? t("pause") : t("play");
     button.setAttribute(
       "aria-label",
-      playing ? "Pause playback" : "Play playback",
+      playing ? t("pausePlayback") : t("playPlayback"),
     );
   };
   update();
@@ -196,8 +200,8 @@ function draw() {
   idx = +n || 0;
   $("header").innerHTML =
     `<div class="wrap"><a class="brand" href="#path"><svg viewBox="0 0 42 42" width="38"><rect width="42" height="42" rx="11" fill="currentColor"/><path d="M8 11H34V31H8Z" fill="white"/><path stroke="currentColor" d="M14.5 10V32M21 10V32M27.5 10V32"/><path stroke="currentColor" stroke-width="4" d="M14.5 10V23M21 10V23"/></svg>Pianora</a><nav>${[
-      ["path", "route", "Learning path"],
-      ["pieces", "music", "Classical pieces"],
+      ["path", "route", t("path")],
+      ["pieces", "music", t("pieces")],
     ]
       .map(
         ([key, i, t]) =>
@@ -205,7 +209,7 @@ function draw() {
       )
       .join(
         "",
-      )}</nav><div class="tools"><button data-tool="tempo" title="Metronome">${icon("metronome")}<span>Metronome</span></button><button data-theme-toggle aria-label="Dark mode" title="Dark mode" aria-pressed="${document.documentElement.dataset.theme === "dark"}">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}</button><a aria-label="Saved modules" title="Saved modules" class="${mode === "saved" ? "current" : ""}" href="#saved">${icon("bookmark")}</a></div></div>`;
+      )}</nav><div class="tools"><button data-tool="tempo" title="${t("metronome")}">${icon("metronome")}<span>${t("metronome")}</span></button><label class="language-control"><span class="sr-only">${t("language")}</span><select data-language aria-label="${t("language")}"><option value="en" ${db.language !== "hu" ? "selected" : ""}>English</option><option value="hu" ${db.language === "hu" ? "selected" : ""}>Magyar</option></select></label><button data-theme-toggle aria-label="${t("darkMode")}" title="${t("darkMode")}" aria-pressed="${document.documentElement.dataset.theme === "dark"}">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}</button><a aria-label="${t("saved")}" title="${t("saved")}" class="${mode === "saved" ? "current" : ""}" href="#saved">${icon("bookmark")}</a></div></div>`;
   if (active && !active.steps[idx]) idx = 0;
   if (active) lesson();
   else home();
@@ -227,13 +231,13 @@ function home() {
     passed = pool.reduce((a, m) => a + done(m).length, 0),
     percent = Math.round((passed * 100) / (total || 1));
   $("main").innerHTML =
-    `<div class="wrap home">${path ? `<section class="hero"><div class="eyebrow"><b></b>${last || passed ? "CONTINUE LEARNING" : "START HERE"}</div><h1>${next.title}</h1><p>${next.desc}</p><a class="primary" href="${url(next, db.cursor?.[next.id] ?? resume(next))}">${done(next).length || last === next ? "Continue" : "Start learning"} ${icon("arrow-right")}</a></section>` : `<h1>${saved ? "Saved modules" : "Classical pieces"}</h1><p>${saved ? "Your bookmarked lessons and scores." : "Explore all 31 pieces and studies, from your first melody to Clair de lune."}</p>`}
-<div class="columns"><div><div class="heading">${path ? "<h2>Learning path</h2>" : '<label class="search">' + icon("search") + '<input placeholder="Search title, composer or key" aria-label="Search" /></label>'}<label class="select"><select aria-label="Difficulty"><option value="-1">All levels</option>${levels.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("")}</select>${icon("chevron-down")}</label></div><div id="list"></div></div>
-<aside><section class="box progress"><h3>Your progress</h3><div class="stats"><div class="ring" style="--pct:${percent}%"><b>${percent}%</b></div><div><strong>${finished} <small>of ${pool.length}</small></strong><p>${mode === "pieces" ? "Pieces" : "Modules"} completed</p></div></div><div class="metric">${icon("check")}Lessons completed <b>${passed}</b></div><div class="metric">${icon("music")}Pieces learned <b>${pool.filter((m) => m.n && complete(m)).length}</b></div></section>
-<section class="box practice"><h3>Practice tools</h3>${[
-      ["keys", "keyboard-music", "Virtual piano"],
-      ["tempo", "metronome", "Metronome"],
-      ["guide", "book-open", "Note guide"],
+    `<div class="wrap home">${path ? `<section class="hero"><div class="eyebrow"><b></b>${t(last || passed ? "continueLearning" : "startHere")}</div><h1>${next.title}</h1><p>${next.desc}</p><a class="primary" href="${url(next, db.cursor?.[next.id] ?? resume(next))}">${t(done(next).length || last === next ? "continue" : "startLearning")} ${icon("arrow-right")}</a></section>` : `<h1>${t(saved ? "saved" : "pieces")}</h1><p>${t(saved ? "savedDescription" : "piecesDescription")}</p>`}
+<div class="columns"><div><div class="heading">${path ? "<h2>" + t("path") + "</h2>" : '<label class="search">' + icon("search") + '<input placeholder="' + t("searchPlaceholder") + '" aria-label="' + t("search") + '" /></label>'}<label class="select"><select aria-label="${t("difficulty")}"><option value="-1">${t("allLevels")}</option>${levels.map((x, i) => '<option value="' + i + '">' + levelName(i, x) + "</option>").join("")}</select>${icon("chevron-down")}</label></div><div id="list"></div></div>
+<aside><section class="box progress"><h3>${t("progress")}</h3><div class="stats"><div class="ring" style="--pct:${percent}%"><b>${percent}%</b></div><div><strong>${finished} <small>${t("of", { count: pool.length })}</small></strong><p>${t(mode === "pieces" ? "piecesCompleted" : "modulesCompleted")}</p></div></div><div class="metric">${icon("check")}${t("lessonsCompleted")} <b>${passed}</b></div><div class="metric">${icon("music")}${t("piecesLearned")} <b>${pool.filter((m) => m.n && complete(m)).length}</b></div></section>
+<section class="box practice"><h3>${t("practiceTools")}</h3>${[
+      ["keys", "keyboard-music", t("virtualPiano")],
+      ["tempo", "metronome", t("metronome")],
+      ["guide", "book-open", t("noteGuide")],
     ]
       .map(
         ([k, i, t]) =>
@@ -246,22 +250,22 @@ function home() {
       let ms = pool.filter(
         (m) =>
           m.level === l &&
-          [m.title, m.key, m.desc].join(" ").toLowerCase().includes(q),
+          [m.title, m.key, keyName(m.key), m.desc].join(" ").toLowerCase().includes(q),
       );
       if (!ms.length || (filter >= 0 && filter !== l)) return;
-      html += `<section class="level"><div class="levelhead"><small>Level ${l + 1}</small><b>${name}</b><span>${ms.filter(complete).length} / ${ms.length}</span></div><div class="rows">${ms.map((m) => `<div class="row ${path && m === next ? "next" : ""} ${complete(m) ? "complete" : ""}">${path ? '<div class="marker">' + (complete(m) ? icon("check") : "") + "</div>" : ""}<article><a href="${url(m)}">${tile(m)}<div class="info"><div><strong>${m.title}</strong>${path ? '<em class="' + m.type + '">' + m.type + "</em>" : ""}</div><p>${m.n ? m.desc + " · " + m.key : m.steps.length + " lessons · " + m.steps.length * 4 + " min"}</p>${done(m).length ? bar((done(m).length * 100) / m.steps.length) : ""}</div>${m.n ? "<small>" + m.steps.length / 3 + " sections</small>" : ""}</a>${mark(m)}<a class="go" aria-label="Open ${m.title}" href="${url(m)}">${icon("chevron-right")}</a></article></div>`).join("")}</div></section>`;
+      html += `<section class="level"><div class="levelhead"><small>${t("level", { number: l + 1 })}</small><b>${levelName(l, name)}</b><span>${ms.filter(complete).length} / ${ms.length}</span></div><div class="rows">${ms.map((m) => `<div class="row ${path && m === next ? "next" : ""} ${complete(m) ? "complete" : ""}">${path ? '<div class="marker">' + (complete(m) ? icon("check") : "") + "</div>" : ""}<article><a href="${url(m)}">${tile(m)}<div class="info"><div><strong>${m.title}</strong>${path ? '<em class="' + m.type + '">' + typeName(m.type) + "</em>" : ""}</div><p>${m.n ? m.desc + " · " + keyName(m.key) : t("lessonsCount", { count: m.steps.length, minutes: m.steps.length * 4 })}</p>${done(m).length ? bar((done(m).length * 100) / m.steps.length) : ""}</div>${m.n ? "<small>" + t("sectionsCount", { count: m.steps.length / 3 }) + "</small>" : ""}</a>${mark(m)}<a class="go" aria-label="${t("open", { title: m.title })}" href="${url(m)}">${icon("chevron-right")}</a></article></div>`).join("")}</div></section>`;
     });
     $("#list").innerHTML =
       html ||
       '<p class="box">' +
         (saved && !pool.length
-          ? "Use the bookmark icon on any module to save it here."
-          : "No matches. Try another level or title.") +
+          ? t("savedEmpty")
+          : t("noMatches")) +
         "</p>";
     paint();
   }
-  $("select").value = filter;
-  $("select").onchange = (e) => {
+  $("main select").value = filter;
+  $("main select").onchange = (e) => {
     filter = +e.target.value;
     list();
   };
@@ -290,15 +294,15 @@ function lesson() {
   let dest =
     idx < m.steps.length - 1 ? url(m, idx + 1) : next ? url(next) : "#" + mode;
   $("main").innerHTML =
-    `<div class="wrap lesson"><a class="back" href="#${mode}">${icon("arrow-left")}${mode === "path" ? "Learning path" : mode === "saved" ? "Saved modules" : "Classical pieces"}</a><div class="title">${tile(m)}<div><h2>${m.title} ${mark(m)}</h2><p>${m.n ? m.desc + " · " + m.key + " · " : ""}${levels[m.level]}</p></div></div>
-<div class="study"><aside class="box outline"><h3>${m.n ? "Piece sections" : "Lessons"} <small>${done(m).length} / ${m.steps.length}</small></h3>${bar((done(m).length * 100) / m.steps.length)}
+    `<div class="wrap lesson"><a class="back" href="#${mode}">${icon("arrow-left")}${t(mode === "path" ? "path" : mode === "saved" ? "saved" : "pieces")}</a><div class="title">${tile(m)}<div><h2>${m.title} ${mark(m)}</h2><p>${m.n ? m.desc + " · " + keyName(m.key) + " · " : ""}${levelName(m.level, levels[m.level])}</p></div></div>
+<div class="study"><aside class="box outline"><h3>${t(m.n ? "pieceSections" : "lessons")} <small>${done(m).length} / ${m.steps.length}</small></h3>${bar((done(m).length * 100) / m.steps.length)}
 ${m.steps.map((t, i) => `${m.n && i % 3 === 0 ? `<a class="section" href="${url(m, i)}">${t.part + 1}. ${t.section} ${icon("chevron-down")}</a>` : ""}${!m.n || t.part === s.part ? `<a class="step ${idx === i ? "selected" : ""}" href="${url(m, i)}"><span>${done(m).includes(i) ? icon("check") : m.n ? (i % 3) + 1 : i + 1}</span>${t.title}</a>` : ""}`).join("")}
-${m.n ? '<button class="secondary" id="openScore">' + icon("book-open") + "Open score</button>" : ""}</aside>
-<section class="box content"><div class="eyebrow">${m.n ? "Section " + (s.part + 1) + " · " + s.section : "Lesson " + (idx + 1) + " of " + m.steps.length}</div><h2>${s.title}</h2>
-<div class="deps">Builds on ${idx ? '<a href="' + url(m, idx - 1) + '">' + (s.prep ? "Section " + s.part : "Previous step") + "</a>" : ""}${deps.map((id) => '<a href="' + url(byId(id)) + '">' + (complete(byId(id)) ? "✓ " : "") + byId(id).title + "</a>").join("") || (!idx ? "No prerequisites" : "")}</div>
-${s.score ? '<p class="location">' + (idx === m.steps.length - 1 ? "All sections" : s.region) + "</p>" : ""}${m.n ? rangeNote(m, s, db) : ""}<p class="instruction">${s.text}</p>${m.n && s.score && s.part === 0 && s.text !== m.tip ? "<p>" + m.tip + "</p>" : ""}
+${m.n ? '<button class="secondary" id="openScore">' + icon("book-open") + t("openScore") + "</button>" : ""}</aside>
+<section class="box content"><div class="eyebrow">${m.n ? t("section", { number: s.part + 1 }) + " · " + s.section : t("lesson", { number: idx + 1, total: m.steps.length })}</div><h2>${s.title}</h2>
+<div class="deps">${t("buildsOn")} ${idx ? '<a href="' + url(m, idx - 1) + '">' + (s.prep ? t("section", { number: s.part }) : t("previousStep")) + "</a>" : ""}${deps.map((id) => '<a href="' + url(byId(id)) + '">' + (complete(byId(id)) ? "✓ " : "") + byId(id).title + "</a>").join("") || (!idx ? t("noPrerequisites") : "")}</div>
+${s.score ? '<p class="location">' + (idx === m.steps.length - 1 ? t("allSections") : s.region) + "</p>" : ""}${m.n ? rangeNote(m, s, db) : ""}<p class="instruction">${s.text}</p>${m.n && s.score && s.part === 0 && s.text !== m.tip ? "<p>" + m.tip + "</p>" : ""}
 ${s.notes && !s.score ? notation(s, m) : ""}${s.score ? reader(m, s) : ""}
-<div class="actions">${idx ? '<a class="secondary" href="' + url(m, idx - 1) + '">' + icon("chevron-left") + "Back</a>" : ""}${checked ? '<button id="undo">Undo completion</button>' : ""}<a id="finish" class="primary" href="${dest}">${checked ? "Next" : idx === m.steps.length - 1 ? "Finish module" : "Complete & continue"}${icon("arrow-right")}</a></div></section></div></div>`;
+<div class="actions">${idx ? '<a class="secondary" href="' + url(m, idx - 1) + '">' + icon("chevron-left") + t("back") + "</a>" : ""}${checked ? '<button id="undo">' + t("undo") + "</button>" : ""}<a id="finish" class="primary" href="${dest}">${t(checked ? "next" : idx === m.steps.length - 1 ? "finish" : "completeContinue")}${icon("arrow-right")}</a></div></section></div></div>`;
   db.last[mode] = m.id;
   db.cursor ??= {};
   db.cursor[m.id] = idx;
@@ -333,15 +337,15 @@ ${s.notes && !s.score ? notation(s, m) : ""}${s.score ? reader(m, s) : ""}
     const field = document.querySelector("[data-bpm]");
     if (field) {
       const reset = document.createElement("button");
-      reset.textContent = "Default " + m.tempo;
-      reset.title = "Restore the piece’s starting tempo";
+      reset.textContent = t("defaultTempo", { tempo: m.tempo });
+      reset.title = t("restoreTempo");
       reset.onclick = () => changeTempo(m.tempo);
       field.parentElement.after(reset);
       field.before(m.beatSize === 1.5 && !s.prep ? "♩. = " : "♩ = ");
       field.parentElement.title =
         m.beatSize === 1.5 && !s.prep
-          ? "Dotted quarter notes per minute"
-          : "Quarter notes per minute";
+          ? t("dottedTempo")
+          : t("quarterTempo");
     }
   }
 }
@@ -353,11 +357,11 @@ function updateTempo() {
   document.querySelectorAll("[data-bpm]").forEach((x) => (x.value = db.speed));
   updateVolumes();
   document.querySelectorAll("[data-tick]").forEach((x) => {
-    x.textContent = met ? "Stop click" : "Metronome";
+    x.textContent = t(met ? "stopClick" : "metronome");
     x.classList.toggle("running", !!met);
   });
   let top = document.querySelector("header .tools button span");
-  top.textContent = met ? db.speed + " BPM · Stop" : "Metronome";
+  top.textContent = met ? t("bpmStop", { speed: db.speed }) : t("metronome");
   top.parentElement.classList.toggle("running", !!met);
 }
 function updateVolumes() {
@@ -371,7 +375,7 @@ function updateVolumes() {
     });
 }
 function changeTempo(speed) {
-  let playing = document.querySelector("#play,#hear")?.textContent === "Pause";
+  let playing = document.querySelector("#play,#hear")?.textContent === t("pause");
   if (playing) silence();
   db.speed = Math.min(
     200,
@@ -389,8 +393,59 @@ function toggle() {
   setClick(met ? db.speed : 0, true);
   updateTempo();
 }
+function capturePractice() {
+  const root = document.querySelector(".notation");
+  if (!root) return { scroll: scrollY };
+  return {
+    scroll: scrollY,
+    expanded: root.classList.contains("expanded"),
+    expandedScroll: root.scrollTop,
+    playing: root.querySelector("#play,#hear")?.textContent === t("pause"),
+    position: root.querySelector(".transport input")?.value,
+    from: root.querySelector("#from")?.value,
+    to: root.querySelector("#to")?.value,
+    hands: root.querySelector("#hands")?.selectedIndex,
+    letters: root.querySelector("#letters")?.checked,
+    loop: root.querySelector("#loop")?.checked,
+  };
+}
+function restorePractice(state) {
+  const root = document.querySelector(".notation");
+  if (root) {
+    const change = (selector, property, value) => {
+      const element = root.querySelector(selector);
+      if (!element || value === undefined || element[property] === value) return;
+      element[property] = value;
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    change("#letters", "checked", state.letters);
+    change("#to", "value", state.to);
+    change("#from", "value", state.from);
+    change("#hands", "selectedIndex", state.hands);
+    change("#loop", "checked", state.loop);
+    if (state.expanded) root.querySelector("#focus").click();
+    const slider = root.querySelector(".transport input");
+    if (slider && state.position !== undefined) {
+      slider.value = state.position;
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (state.playing) root.querySelector("#play,#hear").click();
+    if (state.expanded) root.scrollTop = state.expandedScroll;
+  }
+  window.scrollTo(0, state.scroll);
+}
 document.addEventListener("change", (e) => {
   if (e.target.hasAttribute("data-bpm")) changeTempo(e.target.value);
+  if (e.target.hasAttribute("data-language")) {
+    const practice = capturePractice();
+    db.language = e.target.value;
+    save();
+    setLanguage(db.language);
+    localizeModules(modules);
+    document.title = t("pageTitle");
+    draw();
+    restorePractice(practice);
+  }
 });
 document.addEventListener("input", (e) => {
   if (e.target.hasAttribute("data-click-volume")) {
@@ -405,17 +460,17 @@ document.addEventListener("input", (e) => {
 });
 function tool(k) {
   dialog.innerHTML =
-    `<div class="heading"><h2>${{ keys: "Virtual piano", guide: "Note guide", tempo: "Metronome" }[k]}</h2><button aria-label="Close">${icon("x")}</button></div>` +
+    `<div class="heading"><h2>${t({ keys: "virtualPiano", guide: "noteGuide", tempo: "metronome" }[k])}</h2><button aria-label="${t("close")}">${icon("x")}</button></div>` +
     (k === "tempo"
-      ? `<div class="tempo"><p>Close this panel to keep practicing with the click.</p><h1>${db.speed} BPM</h1><input aria-label="Beats per minute" type="range" min="30" max="200" value="${db.speed}">${metronomeVolumeControl}<button class="primary">Start</button></div>`
+      ? `<div class="tempo"><p>${t("keepClick")}</p><h1>${db.speed} BPM</h1><input aria-label="${t("beatsPerMinute")}" type="range" min="30" max="200" value="${db.speed}">${metronomeVolumeControl()}<button class="primary">${t("start")}</button></div>`
       : k === "keys"
         ? keyboard(48, 83)
-        : `<p>Read from bottom to top. Each line or space moves one letter higher. After G, start again at A.</p><h3>Treble clef</h3><p>Lines · E G B D F<br>Spaces · F A C E</p><h3>Bass clef</h3><p>Lines · G B D F A<br>Spaces · A C E G</p><p>♯ raises one key, ♭ lowers one key and ♮ cancels a sharp or flat. Middle C is C4.</p>`);
+        : `<p>${t("guideIntro")}</p><h3>${t("trebleClef")}</h3><p>${t("lines")} · E G B D F<br>${t("spaces")} · F A C E</p><h3>${t("bassClef")}</h3><p>${t("lines")} · G B D F A<br>${t("spaces")} · A C E G</p><p>${t("accidentals")}</p>`);
   dialog.querySelector("button").onclick = () => dialog.close();
   if (k === "tempo") {
     let btn = dialog.querySelector(".primary");
     function updateButton() {
-      btn.textContent = met ? "Stop" : "Start";
+      btn.textContent = t(met ? "stop" : "start");
     }
     updateButton();
     btn.onclick = () => {

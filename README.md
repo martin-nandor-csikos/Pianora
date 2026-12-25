@@ -9,6 +9,7 @@ Learning path introduces keyboard basics and reading before the repertoire. Clas
 Press and hold virtual piano keys to sustain their sound; release them to damp it. Focus a key and hold Space or Enter to play it with a keyboard.
 
 Use the moon/sun button in the header to switch between light and dark mode. Until you choose a mode, the site follows your device's color preference.
+Use the language selector in the header to switch between English and Hungarian. The selected language is saved in the current browser profile.
 
 ## Contents and limitations
 
@@ -21,6 +22,8 @@ Some selections use shortened arrangements. Drafts are derived from optical reco
 Use npm ci, then npm run dev. Run npm run build to rebuild the offline site. npm test builds and runs a headless Microsoft Edge test using Playwright. The tests exercise rendering, storage, navigation and playback controls, not musical accuracy.
 
 The src folder contains the application source. course.js lists modules and scales. lessons.js builds practice steps. scores.json stores grouped note events for the draft transcriptions. Each bar contains right and left hand lists. Each event stores onset, duration (both in twelfths of a quarter note) and MIDI pitches. repertoire.js and revisions.js include hand-entered practice arrangements and corrections. music.js handles the display, tempo, playback selection and range checks.
+
+UI translations are in src/locales/en.js and src/locales/hu.js. Hungarian course translations are in src/locales/hu-content.js; the original English course text is in course.js and lessons.js.
 
 Each piece starts with an approximate performance tempo. A dotted quarter click groups three eighth notes in 6/8, 9/8 and the 3/8 studies. Warm-ups use one quarter note per click. Each piece remembers its own practice tempo. Select Default beside the BPM control to restore its starting tempo.
 Adjust playback and metronome volumes independently in the practice controls. The metronome panel also has a volume control. Set either to 0% to mute it. The virtual piano has its own unchanged volume.

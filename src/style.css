@@ -128,6 +128,20 @@ nav a.current:after {
   font-size: 14px;
   gap: 21px;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.language-control select {
+  appearance: auto;
+  padding: 6px;
+  font-size: 13px;
+}
 .tools [data-theme-toggle] {
   width: 36px;
   height: 36px;
@@ -847,6 +861,12 @@ dialog p,
   }
 }
 @media (max-width: 760px) {
+  .tools {
+    gap: 8px;
+  }
+  .tools a {
+    padding-left: 8px;
+  }
   header .wrap {
     height: auto;
     flex-wrap: wrap;
@@ -1452,4 +1472,19 @@ dialog p,
 }
 [data-theme="dark"] .piano .white {
   color: #202f29;
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 22px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .language-control select {
+    max-width: 76px;
+    font-size: 12px;
+  }
+  .tools [data-theme-toggle] {
+    width: 30px;
+  }
 }

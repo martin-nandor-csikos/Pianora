@@ -2,6 +2,7 @@ import { scales } from "./course";
 import abc from "abcjs";
 import sources from "./sources.json";
 import scores, { time, length, arrangements } from "./repertoire";
+import { sourceInfo, t } from "./i18n";
 
 import {
   audio,
@@ -56,9 +57,9 @@ export function silence(letRing = false) {
     .querySelectorAll(".playing")
     .forEach((el) => el.classList.remove("playing"));
   let b = document.querySelector("#play");
-  if (b) b.textContent = "Play";
+  if (b) b.textContent = t("play");
   let scan = document.querySelector("#hear");
-  if (scan) scan.textContent = "Play";
+  if (scan) scan.textContent = t("play");
 }
 let names = "C C♯ D D♯ E F F♯ G G♯ A A♯ B".split(" ");
 export function keyboard(lo, hi) {
@@ -88,7 +89,7 @@ export function keyboard(lo, hi) {
     '">' +
     w.join("") +
     b.join("") +
-    '</div><p class="hint">Press and hold a key to play · C4 is middle C</p>'
+    '</div><p class="hint">' + t("pianoHint") + "</p>"
   );
 }
 document.addEventListener("pointerdown", (e) => {
@@ -132,16 +133,14 @@ document.addEventListener("click", (e) => {
     setTimeout(() => key.classList.remove("playing"), 320);
   }
 });
-export const metronomeVolumeControl =
-  '<label class="metronome-volume">Metronome <input data-click-volume type="range" min="0" max="100" step="1" aria-label="Metronome volume"><output aria-hidden="true"></output></label>';
-const volumeControls =
-  '<div class="volume-controls"><label class="playback-volume">Playback <input data-playback-volume type="range" min="0" max="100" step="1" aria-label="Playback volume"><output aria-hidden="true"></output></label>' +
-  metronomeVolumeControl +
-  "</div>";
-const bpm =
-  '<label><input data-bpm type="number" min="30" max="200" value="60"> BPM</label><button data-tick>Metronome</button>';
+export const metronomeVolumeControl = () =>
+  `<label class="metronome-volume">${t("metronome")} <input data-click-volume type="range" min="0" max="100" step="1" aria-label="${t("metronomeVolume")}"><output aria-hidden="true"></output></label>`;
+const volumeControls = () =>
+  `<div class="volume-controls"><label class="playback-volume">${t("playback")} <input data-playback-volume type="range" min="0" max="100" step="1" aria-label="${t("playbackVolume")}"><output aria-hidden="true"></output></label>${metronomeVolumeControl()}</div>`;
+const bpm = () =>
+  `<label><input data-bpm type="number" min="30" max="200" value="60"> BPM</label><button data-tick>${t("metronome")}</button>`;
 export function notation(s, m) {
-  return `<div class="notation"><div class="controls"><b>${s.prep ? "Warm-up" : s.score ? "Simplified excerpt" : s.region || "Practice"}</b><button id="play">Play</button>${bpm}<label><input id="letters" type="checkbox" checked> Letters</label>${volumeControls}</div><div class="range"><label>From <select id="from"></select></label><label>To <select id="to"></select></label><label><input id="loop" type="checkbox"> Loop</label><button id="focus">Expand score</button></div><div id="abc"></div><div id="kbd"></div></div>`;
+  return `<div class="notation"><div class="controls"><b>${s.prep ? t("warmup") : s.score ? t("simplifiedExcerpt") : s.region || t("practice")}</b><button id="play">${t("play")}</button>${bpm()}<label><input id="letters" type="checkbox" checked> ${t("letters")}</label>${volumeControls()}</div><div class="range"><label>${t("from")} <select id="from"></select></label><label>${t("to")} <select id="to"></select></label><label><input id="loop" type="checkbox"> ${t("loop")}</label><button id="focus">${t("expandScore")}</button></div><div id="abc"></div><div id="kbd"></div></div>`;
 }
 function parse(token, lower) {
   let [, acc, c, oct, d] = token.match(/([_=^]?)([a-gA-Gz])([,']*)(\d*)/);
@@ -171,7 +170,7 @@ function transport(play, db, unitsPerBeat, showPosition) {
   const panel = document.createElement("div");
   panel.className = "transport";
   panel.innerHTML =
-    '<button type="button" aria-label="Return to selection start" title="Return to selection start">↤</button><input type="range" min="0" step="any" aria-label="Playback position"><output></output>';
+    `<button type="button" aria-label="${t("returnStart")}" title="${t("returnStart")}">↤</button><input type="range" min="0" step="any" aria-label="${t("playbackPosition")}"><output></output>`;
   play.closest(".controls").append(panel);
   const slider = panel.querySelector("input"),
     label = panel.querySelector("output");
@@ -181,7 +180,7 @@ function transport(play, db, unitsPerBeat, showPosition) {
     cue = 0,
     dragging = false,
     resume = false;
-  const playing = () => play.textContent === "Pause";
+  const playing = () => play.textContent === t("pause");
   function display(at) {
     pos = Math.max(0, Math.min(end, at));
     slider.value = pos;
@@ -195,7 +194,7 @@ function transport(play, db, unitsPerBeat, showPosition) {
   async function start() {
     silence();
     if (pos >= end) display(0);
-    play.textContent = "Pause";
+    play.textContent = t("pause");
 
     const clock = audio();
     const token = session;
@@ -304,7 +303,7 @@ export function setupMusic(s, m, db) {
     let focus = document.querySelector("#focus");
     function expand() {
       let on = focus.closest(".notation").classList.toggle("expanded");
-      focus.textContent = on ? "Exit view" : "Expand score";
+      focus.textContent = t(on ? "exitView" : "expandScore");
       document.body.classList.toggle("focused", on);
     }
     focus.onclick = expand;
@@ -371,6 +370,9 @@ export function setupMusic(s, m, db) {
         format: { vocalfont: "Arial 16 bold", gchordfont: "Arial 13" },
         clickListener: () => {},
       });
+      root.querySelectorAll('svg[aria-label="Sheet Music"]').forEach((svg) => {
+        svg.setAttribute("aria-label", t("sheetMusic"));
+      });
       root.querySelectorAll(".abcjs-note,.abcjs-rest").forEach((el, j) => {
         el.onclick = () => {
           if (j < +from.value || j > +to.value) {
@@ -393,7 +395,7 @@ export function setupMusic(s, m, db) {
           '">' +
           (j + 1) +
           " · " +
-          (x.n ? x.label : "rest") +
+          (x.n ? x.label : t("rest")) +
           "</option>",
       )
       .join("");
@@ -452,7 +454,7 @@ export function setupMusic(s, m, db) {
         root.appendChild(line);
         if (box.bottom > innerHeight - 65 || box.top < 65)
           el.scrollIntoView({ block: "center", behavior: "smooth" });
-        if (play.textContent !== "Pause")
+        if (play.textContent !== t("pause"))
           timers.push(setTimeout(() => line.remove(), d * 1000));
       }
       for (let x of [key, el])
@@ -470,7 +472,7 @@ export function setupMusic(s, m, db) {
         (s.rate || (s.meter || (m.n && !s.prep) ? 2 : 1)),
       (pos) => {
         const j = starts.findLastIndex((t) => t <= pos);
-        return "Note " + (j + 1) + " / " + events.length;
+        return t("notePosition", { number: j + 1, total: events.length });
       },
     );
     function load() {
@@ -492,7 +494,7 @@ export function setupMusic(s, m, db) {
   }
   if (s.score) setupReader(m, s, db);
 }
-const handName = ["Right hand", "Left hand"];
+const handName = () => [t("rightHand"), t("leftHand")];
 const spell = (v, flat = false) =>
   (flat ? "C D♭ D E♭ E F G♭ G A♭ A B♭ B".split(" ") : names)[v % 12];
 const named = (v) => names[v % 12] + (Math.floor(v / 12) - 1);
@@ -538,17 +540,17 @@ export function rangeNote(m, s, db) {
     [...new Set(list.filter((v) => v < low || v > low + 60))]
       .sort((a, b) => a - b)
       .map(named);
-  return `<div id="rangeNote" class="${out(all).length ? "caution" : ""}"><details ${out(all).length ? "open" : ""}><summary>${out(all).length ? "⚠ Outside of 61 keys" : "✓ 61 key compatible"} · ${named(low)}–${named(low + 60)}</summary>
-${out(all).length ? "<p>" + (out(here).length ? "This passage goes beyond your keyboard at " + out(here).join(", ") + "." : "This passage fits. Other sections use " + out(all).join(", ") + ".") + " An 88-key piano covers the full range. Practice the missing notes an octave closer to the center.</p>" : ""}
-<label>Lowest key <select id="low">${Array.from({ length: 28 }, (_, i) => '<option value="' + (21 + i) + '" ' + (low === 21 + i ? "selected" : "") + ">" + named(21 + i) + "</option>").join("")}</select></label></details></div>`;
+  return `<div id="rangeNote" class="${out(all).length ? "caution" : ""}"><details ${out(all).length ? "open" : ""}><summary>${t(out(all).length ? "outsideKeys" : "compatible")} · ${named(low)}–${named(low + 60)}</summary>
+${out(all).length ? "<p>" + (out(here).length ? t("outsidePassage", { notes: out(here).join(", ") }) : t("otherOutside", { notes: out(all).join(", ") })) + " " + t("fullRange") + "</p>" : ""}
+<label>${t("lowestKey")} <select id="low">${Array.from({ length: 28 }, (_, i) => '<option value="' + (21 + i) + '" ' + (low === 21 + i ? "selected" : "") + ">" + named(21 + i) + "</option>").join("")}</select></label></details></div>`;
 }
 export function reader(m, s) {
   let [a, b] = sectionBounds(m, s);
-  return `<div class="notation reader"><div class="controls"><b>Bars ${a + 1}–${b + 1}</b><button id="hear">Play</button>${bpm}<label><input id="letters" type="checkbox" checked> Letters</label>${volumeControls}</div>
-<div class="range"><label>From bar <select id="from"></select></label><label>To <select id="to"></select></label><label><input type="checkbox" id="loop"> Loop</label><label><input id="sustain" type="checkbox"> Sustain</label><label><input id="expression" type="checkbox"> Expressive</label><select aria-label="Hands" id="hands"><option>Both hands</option><option>Right hand</option><option>Left hand</option></select><button id="focus">Expand score</button></div>
-<div class="pages"><button id="prev" aria-label="Previous bars">‹</button><span id="page"></span><button id="next" aria-label="Next bars">›</button><button id="showAll">All bars</button><button id="passage">This section</button></div>
-<div class="rangeAlert"></div><div id="staff"></div><p class="hint">Tap a note to set the playhead. Drag the slider to skip ahead or go back.</p>
-<details class="source"><summary>${arrangements.includes(m.n) ? "Beginner arrangement / study excerpt" : "Verified public-domain score"}</summary><p>${arrangements.includes(m.n) ? "Arranged or excerpted for step-by-step practice." : "Verified against public-domain editions (CCARH Humdrum, Mutopia Project, and standard Urtext sources)."} ${sources[m.n]?.[1] ?? "Beginner accompaniment arranged for Pianora."}</p></details></div>`;
+  return `<div class="notation reader"><div class="controls"><b>${t("bars", { first: a + 1, last: b + 1 })}</b><button id="hear">${t("play")}</button>${bpm()}<label><input id="letters" type="checkbox" checked> ${t("letters")}</label>${volumeControls()}</div>
+<div class="range"><label>${t("fromBar")} <select id="from"></select></label><label>${t("to")} <select id="to"></select></label><label><input type="checkbox" id="loop"> ${t("loop")}</label><label><input id="sustain" type="checkbox"> ${t("sustain")}</label><label><input id="expression" type="checkbox"> ${t("expressive")}</label><select aria-label="${t("hands")}" id="hands"><option>${t("bothHands")}</option><option>${t("rightHand")}</option><option>${t("leftHand")}</option></select><button id="focus">${t("expandScore")}</button></div>
+<div class="pages"><button id="prev" aria-label="${t("previousBars")}">‹</button><span id="page"></span><button id="next" aria-label="${t("nextBars")}">›</button><button id="showAll">${t("allBars")}</button><button id="passage">${t("thisSection")}</button></div>
+<div class="rangeAlert"></div><div id="staff"></div><p class="hint">${t("scoreHint")}</p>
+<details class="source"><summary>${t(arrangements.includes(m.n) ? "beginnerArrangement" : "publicDomain")}</summary><p>${t(arrangements.includes(m.n) ? "arrangementDescription" : "publicDomainDescription")} ${sources[m.n]?.[1] ? sourceInfo(sources[m.n][1]) : t("beginnerAccompaniment")}</p></details></div>`;
 }
 function abcNote(v, flat) {
   let n = spell(v, flat),
@@ -641,7 +643,7 @@ function setupReader(m, s, db) {
     staff
       .querySelector('[data-bar="' + currentBar + '"]')
       ?.setAttribute("aria-current", "true");
-    play.title = "Play from bar " + (currentBar + 1);
+    play.title = t("playFromBar", { number: currentBar + 1 });
   }
   let visible = innerWidth < 600 ? 2 : 4;
   let options = bars
@@ -662,7 +664,7 @@ function setupReader(m, s, db) {
       ),
     ].sort((a, b) => a - b);
     $(".rangeAlert").textContent = missing.length
-      ? "⚠ Beyond 61 keys (" +
+      ? t("beyondKeys") + " (" +
         named(low) +
         "–" +
         named(low + 60) +
@@ -670,8 +672,8 @@ function setupReader(m, s, db) {
         missing.map(named).join(", ")
       : "";
     $("#page").textContent =
-      "Showing " + (offset + 1) + "–" + stop + " of " + bars.length;
-    $(".controls b").textContent = "Bars " + (first + 1) + "–" + (last + 1);
+      t("showingBars", { first: offset + 1, last: stop, total: bars.length });
+    $(".controls b").textContent = t("bars", { first: first + 1, last: last + 1 });
     $("#prev").disabled = offset === first;
     $("#next").disabled = stop > last;
     staff.innerHTML = "";
@@ -694,9 +696,9 @@ function setupReader(m, s, db) {
       group.forEach((_, k) => {
         const bar = j + k;
         const button = document.createElement("button");
-        button.textContent = "Bar " + (bar + 1);
+        button.textContent = t("bar", { number: bar + 1 });
         button.dataset.bar = bar;
-        button.title = "Set playhead to bar " + (bar + 1);
+        button.title = t("setBar", { number: bar + 1 });
         button.onclick = () => player.seek((bar - first) * len);
         title.append(button);
       });
@@ -815,6 +817,9 @@ function setupReader(m, s, db) {
         paddingright: 12,
         format: { vocalfont: "Arial 14 bold", staffsep: 62 },
       });
+      mount.querySelectorAll('svg[aria-label="Sheet Music"]').forEach((svg) => {
+        svg.setAttribute("aria-label", t("sheetMusic"));
+      });
       for (let h = 0; h < 2; h++) {
         let elems = mount.querySelectorAll(".abcjs-note.abcjs-v" + h);
         elems.forEach((g, i) => {
@@ -827,7 +832,7 @@ function setupReader(m, s, db) {
           };
           g.setAttribute(
             "aria-label",
-            handName[h] + " " + event.p.map(named).join(" "),
+            handName()[h] + " " + event.p.map(named).join(" "),
           );
         });
       }
@@ -851,7 +856,7 @@ function setupReader(m, s, db) {
   };
   $("#focus").onclick = () => {
     let on = $(".system").closest(".reader").classList.toggle("expanded");
-    $("#focus").textContent = on ? "Exit view" : "Expand score";
+    $("#focus").textContent = t(on ? "exitView" : "expandScore");
     document.body.classList.toggle("focused", on);
     draw();
   };
@@ -869,7 +874,7 @@ function setupReader(m, s, db) {
 
   if (m.n === 30)
     $(".hint").textContent +=
-      " Bars 5 and 11 show a measured realization of the trills. Slow the tempo to hear each alternating note.";
+      t("trillHint");
   const pedaled = [
     4, 12, 14, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
   ].includes(m.n);
@@ -879,7 +884,7 @@ function setupReader(m, s, db) {
   const style = $("#expression");
   pedal.checked = db.pedal?.[m.id] ?? pedaled;
   if (pedaled) {
-    pedal.closest("label").title = "Sustain pedal is recommended for this piece";
+    pedal.closest("label").title = t("pedalRecommended");
   }
   style.checked = db.expression ?? true;
   function saveSound() {
@@ -970,7 +975,7 @@ function setupReader(m, s, db) {
     }
     currentBar = bar;
     markBar();
-    return "Bar " + (bar + 1) + " / " + bars.length;
+    return t("barPosition", { number: bar + 1, total: bars.length });
   });
   function load() {
     let items = [];
