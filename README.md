@@ -6,6 +6,8 @@ Open dist/index.html directly in a modern browser. Keep its assets directory, he
 
 Learning path introduces keyboard basics and reading before the repertoire. Classical pieces skips directly to the library. Each piece is split into sections with a preparation exercise, a passage and a review. Dependencies are recommendations. In the score, select the first and last bars, choose a hand and turn on Loop for repeated practice. All 31 entries use the two-hand player. The first three arrangements have simple bass accompaniments. Use the keyboard range disclosure to change the lowest note of the 61-key keyboard. Defaults are C2 through C7.
 
+Press and hold virtual piano keys to sustain their sound; release them to damp it. Focus a key and hold Space or Enter to play it with a keyboard.
+
 Use the moon/sun button in the header to switch between light and dark mode. Until you choose a mode, the site follows your device's color preference.
 
 ## Contents and limitations

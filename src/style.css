@@ -717,6 +717,8 @@ details {
   padding-bottom: 10px;
   font-size: 13px;
   gap: 0;
+  touch-action: none;
+  user-select: none;
 }
 .piano .black {
   background: #18231f;
@@ -728,6 +730,7 @@ details {
   border-color: #111;
 }
 .piano .playing,
+.piano .pressed,
 .piano button:active {
   background: #88c9a7;
 }

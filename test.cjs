@@ -180,6 +180,151 @@ const base = require("node:url").pathToFileURL(
     assert.equal(await floating.locator("#play").innerText(), "Pause");
     await floating.close();
 
+    let piano = await b.newPage({ viewport: { width: 1376, height: 970 } });
+    await piano.addInitScript(() => {
+      let allowDecode;
+      const gate = new Promise((resolve) => (allowDecode = resolve));
+      window.allowDecode = allowDecode;
+      const decode = OfflineAudioContext.prototype.decodeAudioData;
+      OfflineAudioContext.prototype.decodeAudioData = function (...args) {
+        return gate.then(() => decode.apply(this, args));
+      };
+      const gains = new WeakMap(),
+        entries = new WeakMap(),
+        connect = AudioNode.prototype.connect,
+        start = AudioBufferSourceNode.prototype.start,
+        stop = AudioBufferSourceNode.prototype.stop;
+      window.pianoNotes = [];
+      AudioNode.prototype.connect = function (node, ...args) {
+        if (this instanceof AudioBufferSourceNode) gains.set(this, node);
+        return connect.call(this, node, ...args);
+      };
+      AudioBufferSourceNode.prototype.start = function (when, ...args) {
+        const note = { gain: gains.get(this), start: when, stops: [] };
+        entries.set(this, note);
+        window.pianoNotes.push(note);
+        return start.call(this, when, ...args);
+      };
+      AudioBufferSourceNode.prototype.stop = function (when, ...args) {
+        entries.get(this)?.stops.push(when);
+        return stop.call(this, when, ...args);
+      };
+    });
+    await piano.goto(base);
+    await piano.locator('.practice [data-tool="keys"]').click();
+    const c4 = piano.locator('dialog [data-note="60"]');
+    const d4 = piano.locator('dialog [data-note="62"]');
+    const point = async (key) => {
+      const rect = await key.boundingBox();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height * 0.85 };
+    };
+    const moveTo = async (key) => {
+      const { x, y } = await point(key);
+      await piano.mouse.move(x, y);
+    };
+    await moveTo(c4);
+    await piano.mouse.down();
+    assert.ok(await c4.evaluate((key) => key.classList.contains("pressed")));
+    await piano.mouse.up();
+    assert.equal(await piano.evaluate(() => window.pianoNotes.length), 0);
+    await piano.evaluate(() => window.allowDecode());
+    await piano.waitForFunction(() => window.pianoNotes.length === 1);
+    assert.ok(
+      Math.abs(
+        (await piano.evaluate(
+          () => window.pianoNotes[0].stops[0] - window.pianoNotes[0].start,
+        )) - 0.44,
+      ) < 0.001,
+    );
+    await piano.mouse.down();
+    await piano.waitForFunction(() => window.pianoNotes.length === 2);
+    assert.ok(await c4.evaluate((key) => key.classList.contains("pressed")));
+    assert.ok(
+      (await piano.evaluate(
+        () => window.pianoNotes[1].stops[0] - window.pianoNotes[1].start,
+      )) >= 24,
+    );
+    await piano.waitForTimeout(100);
+    const initialGain = await piano.evaluate(
+      () => window.pianoNotes[1].gain.gain.value,
+    );
+    await piano.waitForTimeout(1000);
+    const heldGain = await piano.evaluate(
+      () => window.pianoNotes[1].gain.gain.value,
+    );
+    assert.ok(heldGain > 0 && heldGain < initialGain);
+    await piano.mouse.move(1, 1);
+    await piano.mouse.up();
+    await piano.waitForFunction(() => window.pianoNotes[1].stops.length === 2);
+    assert.ok(!(await c4.evaluate((key) => key.classList.contains("pressed"))));
+    await piano.waitForTimeout(250);
+    assert.ok(
+      (await piano.evaluate(() => window.pianoNotes[1].gain.gain.value)) <
+        heldGain * 0.1,
+    );
+    await c4.focus();
+    await piano.keyboard.down("Space");
+    await piano.keyboard.down("Space");
+    await piano.waitForFunction(() => window.pianoNotes.length === 3);
+    await moveTo(d4);
+    await piano.mouse.down();
+    await piano.waitForFunction(() => window.pianoNotes.length === 4);
+    await piano.keyboard.up("Space");
+    assert.ok(!(await c4.evaluate((key) => key.classList.contains("pressed"))));
+    assert.ok(await d4.evaluate((key) => key.classList.contains("pressed")));
+    await piano.mouse.up();
+    await piano.waitForFunction(
+      () =>
+        window.pianoNotes[2].stops.length === 2 &&
+        window.pianoNotes[3].stops.length === 2,
+    );
+    assert.equal(await piano.evaluate(() => window.pianoNotes.length), 4);
+    await moveTo(c4);
+    await piano.mouse.down();
+    await piano.waitForFunction(() => window.pianoNotes.length === 5);
+    await piano.evaluate(() => document.querySelector("dialog").close());
+    await piano.waitForFunction(() => window.pianoNotes[4].stops.length === 2);
+    await piano.mouse.up();
+    await piano.locator('.practice [data-tool="keys"]').click();
+    const touch = await piano.context().newCDPSession(piano);
+    await touch.send("Emulation.setTouchEmulationEnabled", {
+      enabled: true,
+      maxTouchPoints: 2,
+    });
+    const firstTouch = { ...(await point(c4)), id: 1 };
+    const secondTouch = { ...(await point(d4)), id: 2 };
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [firstTouch, secondTouch],
+    });
+    await piano.waitForFunction(() => window.pianoNotes.length === 7);
+    assert.ok(await c4.evaluate((key) => key.classList.contains("pressed")));
+    assert.ok(await d4.evaluate((key) => key.classList.contains("pressed")));
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [firstTouch],
+    });
+    assert.ok(!(await c4.evaluate((key) => key.classList.contains("pressed"))));
+    assert.ok(await d4.evaluate((key) => key.classList.contains("pressed")));
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await piano.waitForFunction(
+      () =>
+        window.pianoNotes[5].stops.length === 2 &&
+        window.pianoNotes[6].stops.length === 2,
+    );
+    await touch.detach();
+    await c4.focus();
+    await piano.keyboard.down("Enter");
+    await piano.waitForFunction(() => window.pianoNotes.length === 8);
+    assert.ok(await c4.evaluate((key) => key.classList.contains("pressed")));
+    await piano.keyboard.up("Enter");
+    await piano.waitForFunction(() => window.pianoNotes[7].stops.length === 2);
+    assert.equal(await piano.evaluate(() => window.pianoNotes.length), 8);
+    await piano.close();
+
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
     let errors = [];
     p.on("pageerror", (e) => errors.push(e.message));

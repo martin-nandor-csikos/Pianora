@@ -6,6 +6,7 @@ import scores, { time, length, arrangements } from "./repertoire";
 import {
   audio,
   sound,
+  hold,
   damp,
   standalone,
   cancelClicks,
@@ -17,6 +18,21 @@ let timers = [],
   clickSpeed = 0,
   running = null,
   session = 0;
+const pointers = new Map(),
+  keys = new Map();
+function releaseKey(map, id) {
+  const held = map.get(id);
+  if (!held) return;
+  map.delete(id);
+  held.release();
+  if (![...pointers.values(), ...keys.values()].some((x) => x.key === held.key))
+    held.key.classList.remove("pressed");
+}
+function releaseKeys(container) {
+  for (const map of [pointers, keys])
+    for (const [id, held] of map)
+      if (!container || container.contains(held.key)) releaseKey(map, id);
+}
 export function setClick(speed, immediate = false) {
   clickSpeed = speed;
   if (running) cancelClicks();
@@ -29,7 +45,10 @@ export function silence(letRing = false) {
     running = null;
     standalone(clickSpeed);
   }
-  if (!letRing) damp();
+  if (!letRing) {
+    releaseKeys();
+    damp();
+  }
   document.querySelector(".playhead")?.remove();
   timers.forEach(clearTimeout);
   timers = [];
@@ -69,12 +88,45 @@ export function keyboard(lo, hi) {
     '">' +
     w.join("") +
     b.join("") +
-    '</div><p class="hint">Tap a key to play · C4 is middle C</p>'
+    '</div><p class="hint">Press and hold a key to play · C4 is middle C</p>'
   );
 }
+document.addEventListener("pointerdown", (e) => {
+  const key = e.target.closest("[data-note]");
+  if (!key || e.button !== 0 || pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { key, release: hold(+key.dataset.note) });
+  key.classList.add("pressed");
+  key.setPointerCapture(e.pointerId);
+});
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+  document.addEventListener(event, (e) => releaseKey(pointers, e.pointerId));
+document.addEventListener("keydown", (e) => {
+  const key = e.target.closest("[data-note]");
+  if (!key || (e.key !== " " && e.key !== "Enter")) return;
+  e.preventDefault();
+  if (e.repeat || keys.has(e.code)) return;
+  keys.set(e.code, { key, release: hold(+key.dataset.note) });
+  key.classList.add("pressed");
+});
+document.addEventListener("keyup", (e) => {
+  if (!keys.has(e.code)) return;
+  e.preventDefault();
+  releaseKey(keys, e.code);
+});
+window.addEventListener("blur", () => releaseKeys());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) releaseKeys();
+});
+document.addEventListener(
+  "close",
+  (e) => {
+    if (e.target instanceof HTMLDialogElement) releaseKeys(e.target);
+  },
+  true,
+);
 document.addEventListener("click", (e) => {
   let key = e.target.closest("[data-note]");
-  if (key) {
+  if (key && e.detail === 0) {
     sound(+key.dataset.note);
     key.classList.add("playing");
     setTimeout(() => key.classList.remove("playing"), 320);

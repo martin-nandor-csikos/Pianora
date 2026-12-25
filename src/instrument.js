@@ -1,9 +1,10 @@
 // Each file is an isolated CC0 key from FreePats Upright Piano KW, recorded at 44.1 kHz.
-const decoded = new Map();
+const decoded = new Map(),
+  decoding = new Map();
 const decoder = new OfflineAudioContext(2, 1, 32000);
 export const ready = Promise.all(
-  Object.entries(window.pianoSamples).map(
-    async ([root, [start, end, encoded]]) => {
+  Object.entries(window.pianoSamples).map(([root, [start, end, encoded]]) => {
+    const sample = (async () => {
       const data = Uint8Array.fromBase64
         ? Uint8Array.fromBase64(encoded)
         : Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
@@ -19,8 +20,10 @@ export const ready = Promise.all(
         end: (end + 1) / 44100,
         gain: 0.058 / Math.max(0.001, Math.sqrt(energy / count)),
       });
-    },
-  ),
+    })();
+    decoding.set(+root, sample);
+    return sample;
+  }),
 );
 let ctx,
   bus,
@@ -109,6 +112,9 @@ export function sound(
   const key = Math.max(21, Math.min(108, Math.round(note / 3) * 3));
   const t = when ?? c.currentTime;
   const voice = { src, gain };
+  const held = duration === null;
+  let pressed = true,
+    started = false;
   voices.add(voice);
   function trigger() {
     if (!voices.has(voice)) return;
@@ -123,14 +129,33 @@ export function sound(
     const vol = level * sample.gain;
     const start = Math.max(c.currentTime, t);
     gain.gain.setValueAtTime(vol, start);
-    gain.gain.setTargetAtTime(0, start + duration, release / 5);
+    if (held) {
+      gain.gain.setTargetAtTime(0, start, 3);
+      if (!pressed) gain.gain.setTargetAtTime(0, start + 0.08, 0.06);
+    } else gain.gain.setTargetAtTime(0, start + duration, release / 5);
     src.connect(gain).connect(playback ? playbackBus : bus);
     src.onended = () => voices.delete(voice);
     src.start(start);
-    src.stop(start + release * 1.6 + duration);
+    started = true;
+    src.stop(
+      held ? start + (pressed ? 24 : 0.44) : start + release * 1.6 + duration,
+    );
   }
   if (decoded.has(key)) trigger();
-  else ready.then(trigger);
+  else decoding.get(key).then(trigger);
+  if (held)
+    return () => {
+      if (!pressed) return;
+      pressed = false;
+      if (!started || !voices.has(voice)) return;
+      const now = c.currentTime;
+      gain.gain.cancelAndHoldAtTime(now);
+      gain.gain.setTargetAtTime(0, now, 0.06);
+      src.stop(now + 0.36);
+    };
+}
+export function hold(note) {
+  return sound(note, null);
 }
 export function click(time) {
   const c = audio(),
