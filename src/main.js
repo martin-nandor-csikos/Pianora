@@ -117,7 +117,8 @@ let filter = -1,
   active,
   idx,
   met,
-  back = 0;
+  back = 0,
+  fullScoreTarget;
 const done = (m) => db.done[m.id] || [],
   complete = (m) => done(m).length === m.steps.length;
 const resume = (m) =>
@@ -187,6 +188,8 @@ function setupFloatingPlay() {
   playVisibility.observe(play);
 }
 function draw() {
+  const openFullScore = fullScoreTarget === location.hash;
+  fullScoreTarget = undefined;
   clearFloatingPlay();
   document.body.classList.remove("focused");
   silence();
@@ -216,6 +219,7 @@ function draw() {
   paint();
   updateTempo();
   window.scrollTo(0, active ? 0 : back);
+  if (openFullScore) $("#showAll").click();
 }
 function home() {
   let path = mode === "path",
@@ -323,7 +327,10 @@ ${s.notes && !s.score ? notation(s, m) : ""}${s.score ? reader(m, s) : ""}
   if ($("#openScore"))
     $("#openScore").onclick = () => {
       if (s.score) document.querySelector("#showAll").click();
-      else location.hash = url(m, s.part * 3 + 1);
+      else {
+        fullScoreTarget = url(m, s.part * 3 + 1);
+        location.hash = fullScoreTarget;
+      }
     };
   if (document.querySelector("#low"))
     document.querySelector("#low").onchange = (e) => {
@@ -331,6 +338,7 @@ ${s.notes && !s.score ? notation(s, m) : ""}${s.score ? reader(m, s) : ""}
       save();
       draw();
     };
+  if ($("#letters")) $("#letters").checked = db.letters ?? true;
   setupMusic(s, m, db);
   setupFloatingPlay();
   if (m.n) {
@@ -436,6 +444,10 @@ function restorePractice(state) {
 }
 document.addEventListener("change", (e) => {
   if (e.target.hasAttribute("data-bpm")) changeTempo(e.target.value);
+  if (e.target.id === "letters") {
+    db.letters = e.target.checked;
+    save();
+  }
   if (e.target.hasAttribute("data-language")) {
     const practice = capturePractice();
     db.language = e.target.value;

@@ -388,6 +388,54 @@ const base = require("node:url").pathToFileURL(
     assert.deepEqual(localeErrors, []);
     await localized.close();
 
+    let letters = await b.newPage();
+    await letters.goto(base + "#path/p1/0");
+    assert.equal(await letters.locator("#letters").isChecked(), true);
+    assert.ok(await letters.locator("#abc .abcjs-lyric").count());
+    await letters.locator("#letters").uncheck();
+    assert.equal(await letters.locator("#abc .abcjs-lyric").count(), 0);
+    await letters.locator("#finish").click();
+    await letters.waitForURL(/p1\/1$/);
+    assert.equal(await letters.locator("#letters").isChecked(), false);
+    assert.equal(await letters.locator("#staff .abcjs-lyric").count(), 0);
+    await letters.reload();
+    assert.equal(await letters.locator("#letters").isChecked(), false);
+    await letters.goto(base + "#path/p2/0");
+    assert.equal(await letters.locator("#letters").isChecked(), false);
+    assert.equal(await letters.locator("#abc .abcjs-lyric").count(), 0);
+    await letters.locator("#letters").check();
+    assert.ok(await letters.locator("#abc .abcjs-lyric").count());
+    await letters.goto(base + "#path/p1/1");
+    assert.equal(await letters.locator("#letters").isChecked(), true);
+    assert.ok(await letters.locator("#staff .abcjs-lyric").count());
+    await letters.close();
+
+    let fullPiece = await b.newPage();
+    const assertFullPiece = async () => {
+      const lastBar = await fullPiece.locator("#to option").last().getAttribute("value");
+      assert.equal(await fullPiece.locator("#from").inputValue(), "0");
+      assert.equal(await fullPiece.locator("#to").inputValue(), lastBar);
+      assert.ok((await fullPiece.locator(".reader .controls b").innerText()).includes(`1–${Number(lastBar) + 1}`));
+    };
+    await fullPiece.goto(base + "#pieces/p30/3");
+    assert.equal(await fullPiece.locator("#openScore").innerText(), "Full piece");
+    await fullPiece.locator("#openScore").click();
+    await fullPiece.waitForURL(/pieces\/p30\/4$/);
+    await fullPiece.locator("#hear").waitFor();
+    await assertFullPiece();
+    await fullPiece.locator("#passage").click();
+    assert.notEqual(await fullPiece.locator("#from").inputValue(), "0");
+    await fullPiece.locator("#openScore").click();
+    await assertFullPiece();
+    await fullPiece.goto(base + "#path/p1/0");
+    await fullPiece.selectOption("[data-language]", "hu");
+    assert.equal(await fullPiece.locator("#openScore").innerText(), "Teljes darab");
+    await fullPiece.locator("#openScore").click();
+    await fullPiece.waitForURL(/path\/p1\/1$/);
+    await fullPiece.locator("#hear").waitFor();
+    await assertFullPiece();
+    await fullPiece.close();
+
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
     let errors = [];
     p.on("pageerror", (e) => errors.push(e.message));

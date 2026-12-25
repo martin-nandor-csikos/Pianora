@@ -1,10 +1,12 @@
 # Pianora
 
-Open dist/index.html directly in a modern browser. Keep its assets directory, hero.webp, piano.js and favicon.svg beside it. The site needs no network service. Progress, bookmarks, tempo, playback and metronome volumes, keyboard range and theme preference are saved in the current browser profile. Moving the site or switching between the dev server and the offline file can change its storage origin.
+Open dist/index.html directly in a modern browser. Keep its assets directory, hero.webp, piano.js and favicon.svg beside it. The site needs no network service. Progress, bookmarks, tempo, playback and metronome volumes, keyboard range, note letter visibility and theme preference are saved in the current browser profile. Moving the site or switching between the dev server and the offline file can change its storage origin.
 
 ## Practice
 
 Learning path introduces keyboard basics and reading before the repertoire. Classical pieces skips directly to the library. Each piece is split into sections with a preparation exercise, a passage and a review. Dependencies are recommendations. In the score, select the first and last bars, choose a hand and turn on Loop for repeated practice. All 31 entries use the two-hand player. The first three arrangements have simple bass accompaniments. Use the keyboard range disclosure to change the lowest note of the 61-key keyboard. Defaults are C2 through C7.
+
+Select Full piece to open the entire score from any step.
 
 Press and hold virtual piano keys to sustain their sound; release them to damp it. Focus a key and hold Space or Enter to play it with a keyboard.
 

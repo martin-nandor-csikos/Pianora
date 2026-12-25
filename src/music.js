@@ -653,6 +653,7 @@ function setupReader(m, s, db) {
   function draw() {
     from.value = first;
     to.value = last;
+    $(".controls b").textContent = t("bars", { first: first + 1, last: last + 1 });
     let stop = Math.min(last + 1, offset + visible);
     let low = db.low ?? 36;
     let missing = [

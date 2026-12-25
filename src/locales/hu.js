@@ -42,7 +42,7 @@ export default {
   noMatches: "Nincs találat. Próbálj másik szintet vagy címet.",
   pieceSections: "A darab szakaszai",
   lessons: "Leckék",
-  openScore: "Kotta megnyitása",
+  openScore: "Teljes darab",
   section: "{number}. szakasz",
   lesson: "{number}. lecke / {total}",
   buildsOn: "Előfeltételek",

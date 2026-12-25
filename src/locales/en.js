@@ -42,7 +42,7 @@ export default {
   noMatches: "No matches. Try another level or title.",
   pieceSections: "Piece sections",
   lessons: "Lessons",
-  openScore: "Open score",
+  openScore: "Full piece",
   section: "Section {number}",
   lesson: "Lesson {number} of {total}",
   buildsOn: "Builds on",
