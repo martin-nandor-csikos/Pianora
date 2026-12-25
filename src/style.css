@@ -645,6 +645,48 @@ details {
 .controls input {
   accent-color: var(--green);
 }
+.volume-controls {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.metronome-volume,
+.playback-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.metronome-volume input,
+.playback-volume input {
+  width: 120px;
+  accent-color: var(--green);
+}
+.metronome-volume output,
+.playback-volume output {
+  min-width: 3ch;
+}
+.floating-play {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 20;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: #205843;
+  box-shadow: 0 4px 16px #0005;
+  color: white;
+  font-weight: 650;
+}
+.floating-play:hover {
+  background: #123c2d;
+  color: white;
+}
+.floating-play[hidden] {
+  display: none;
+}
 #abc {
   padding: 9px;
   color: #19251c;
@@ -754,6 +796,15 @@ dialog p,
   margin: 20px 0;
   width: 85%;
   accent-color: var(--green);
+}
+.tempo .metronome-volume {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.tempo .metronome-volume input {
+  margin: 0;
+  width: 140px;
 }
 .tempo button {
   margin: auto;
@@ -1361,6 +1412,13 @@ dialog p,
   color: white;
 }
 [data-theme="dark"] .primary:hover {
+  background: #438d69;
+}
+[data-theme="dark"] .floating-play {
+  background: #34795a;
+  color: white;
+}
+[data-theme="dark"] .floating-play:hover {
   background: #438d69;
 }
 [data-theme="dark"] .queue button.playing,

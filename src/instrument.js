@@ -22,7 +22,14 @@ export const ready = Promise.all(
     },
   ),
 );
-let ctx, bus, clickTimer;
+let ctx,
+  bus,
+  playbackBus,
+  playbackOutput,
+  clickTimer,
+  clickOutput,
+  clickVolume = 1,
+  playbackVolume = 1;
 const voices = new Set(),
   clicks = new Set();
 export function audio() {
@@ -34,10 +41,20 @@ export function audio() {
     limiter.knee.value = 9;
     limiter.release.value = 0.24;
     limiter.connect(ctx.destination);
+    clickOutput = ctx.createGain();
+    clickOutput.gain.value = clickVolume;
+    clickOutput.connect(ctx.destination);
     bus = ctx.createGain();
     bus.connect(limiter);
+    playbackOutput = ctx.createGain();
+    playbackOutput.gain.value = playbackVolume;
+    playbackOutput.connect(limiter);
+    playbackBus = ctx.createGain();
+    playbackBus.connect(playbackOutput);
     const room = ctx.createConvolver(),
-      wet = ctx.createGain();
+      wet = ctx.createGain(),
+      playbackRoom = ctx.createConvolver(),
+      playbackWet = ctx.createGain();
     const impulse = ctx.createBuffer(
       2,
       Math.floor(ctx.sampleRate * 1.35),
@@ -50,11 +67,23 @@ export function audio() {
           (Math.random() * 2 - 1) * Math.exp((-5 * j) / channel.length);
     }
     room.buffer = impulse;
+    playbackRoom.buffer = impulse;
     wet.gain.value = 0.15;
+    playbackWet.gain.value = 0.15;
     bus.connect(room).connect(wet).connect(limiter);
+    playbackBus.connect(playbackRoom).connect(playbackWet).connect(playbackOutput);
   }
   if (ctx.state === "suspended") ctx.resume();
   return ctx;
+}
+export function setClickVolume(volume) {
+  clickVolume = volume;
+  if (clickOutput) clickOutput.gain.setValueAtTime(volume, ctx.currentTime);
+}
+export function setPlaybackVolume(volume) {
+  playbackVolume = volume;
+  if (playbackOutput)
+    playbackOutput.gain.setValueAtTime(volume, ctx.currentTime);
 }
 export function damp() {
   if (!ctx) return;
@@ -66,7 +95,14 @@ export function damp() {
   }
   voices.clear();
 }
-export function sound(note, duration = 0.55, level = 1, when, release = 0.24) {
+export function sound(
+  note,
+  duration = 0.55,
+  level = 1,
+  when,
+  release = 0.24,
+  playback = false,
+) {
   const c = audio(),
     src = c.createBufferSource(),
     gain = c.createGain();
@@ -88,7 +124,7 @@ export function sound(note, duration = 0.55, level = 1, when, release = 0.24) {
     const start = Math.max(c.currentTime, t);
     gain.gain.setValueAtTime(vol, start);
     gain.gain.setTargetAtTime(0, start + duration, release / 5);
-    src.connect(gain).connect(bus);
+    src.connect(gain).connect(playback ? playbackBus : bus);
     src.onended = () => voices.delete(voice);
     src.start(start);
     src.stop(start + release * 1.6 + duration);
@@ -103,7 +139,7 @@ export function click(time) {
   o.frequency.value = 1320;
   g.gain.setValueAtTime(0.13, time);
   g.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
-  o.connect(g).connect(c.destination);
+  o.connect(g).connect(clickOutput);
   clicks.add(o);
   o.onended = () => clicks.delete(o);
   o.start(time);

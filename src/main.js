@@ -45,7 +45,9 @@ import {
   setupMusic,
   silence,
   setClick,
+  metronomeVolumeControl,
 } from "./music";
+import { setClickVolume, setPlaybackVolume } from "./instrument";
 const icons = {
   Piano,
   Music,
@@ -86,6 +88,10 @@ const db = JSON.parse(
   localStorage.pianora || '{"done":{},"saved":[],"last":{},"speed":60}',
 );
 const save = () => (localStorage.pianora = JSON.stringify(db));
+db.metronomeVolume ??= 100;
+db.playbackVolume ??= 100;
+setClickVolume(db.metronomeVolume / 100);
+setPlaybackVolume(db.playbackVolume / 100);
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
   const dark = (db.theme || (systemTheme.matches ? "dark" : "light")) === "dark";
@@ -140,7 +146,44 @@ const mark = (m) =>
   "</button>";
 const bar = (p) =>
   '<div class="bar"><span style="width:' + p + '%"></span></div>';
+let floatingPlay, playVisibility, playState;
+function clearFloatingPlay() {
+  playVisibility?.disconnect();
+  playState?.disconnect();
+  floatingPlay?.remove();
+}
+function setupFloatingPlay() {
+  const play = document.querySelector("#play,#hear");
+  if (!play) return;
+  const button = document.createElement("button");
+  floatingPlay = button;
+  button.type = "button";
+  button.className = "floating-play";
+  button.hidden = true;
+  button.onclick = () => play.click();
+  const update = () => {
+    const playing = play.textContent === "Pause";
+    button.textContent = playing ? "Pause" : "Play";
+    button.setAttribute(
+      "aria-label",
+      playing ? "Pause playback" : "Play playback",
+    );
+  };
+  update();
+  document.body.append(button);
+  playState = new MutationObserver(update);
+  playState.observe(play, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  playVisibility = new IntersectionObserver(([entry]) => {
+    button.hidden = entry.isIntersecting;
+  });
+  playVisibility.observe(play);
+}
 function draw() {
+  clearFloatingPlay();
   document.body.classList.remove("focused");
   silence();
   let [view, id, n] = location.hash.slice(1).split("/");
@@ -285,6 +328,7 @@ ${s.notes && !s.score ? notation(s, m) : ""}${s.score ? reader(m, s) : ""}
       draw();
     };
   setupMusic(s, m, db);
+  setupFloatingPlay();
   if (m.n) {
     const field = document.querySelector("[data-bpm]");
     if (field) {
@@ -307,6 +351,7 @@ dialog.onclose = () => {
 };
 function updateTempo() {
   document.querySelectorAll("[data-bpm]").forEach((x) => (x.value = db.speed));
+  updateVolumes();
   document.querySelectorAll("[data-tick]").forEach((x) => {
     x.textContent = met ? "Stop click" : "Metronome";
     x.classList.toggle("running", !!met);
@@ -314,6 +359,16 @@ function updateTempo() {
   let top = document.querySelector("header .tools button span");
   top.textContent = met ? db.speed + " BPM · Stop" : "Metronome";
   top.parentElement.classList.toggle("running", !!met);
+}
+function updateVolumes() {
+  for (const [attribute, value] of [
+    ["data-click-volume", db.metronomeVolume],
+    ["data-playback-volume", db.playbackVolume],
+  ])
+    document.querySelectorAll(`[${attribute}]`).forEach((input) => {
+      input.value = value;
+      input.parentElement.querySelector("output").textContent = value + "%";
+    });
 }
 function changeTempo(speed) {
   let playing = document.querySelector("#play,#hear")?.textContent === "Pause";
@@ -337,11 +392,22 @@ function toggle() {
 document.addEventListener("change", (e) => {
   if (e.target.hasAttribute("data-bpm")) changeTempo(e.target.value);
 });
+document.addEventListener("input", (e) => {
+  if (e.target.hasAttribute("data-click-volume")) {
+    db.metronomeVolume = Number(e.target.value);
+    setClickVolume(db.metronomeVolume / 100);
+  } else if (e.target.hasAttribute("data-playback-volume")) {
+    db.playbackVolume = Number(e.target.value);
+    setPlaybackVolume(db.playbackVolume / 100);
+  } else return;
+  save();
+  updateVolumes();
+});
 function tool(k) {
   dialog.innerHTML =
     `<div class="heading"><h2>${{ keys: "Virtual piano", guide: "Note guide", tempo: "Metronome" }[k]}</h2><button aria-label="Close">${icon("x")}</button></div>` +
     (k === "tempo"
-      ? `<div class="tempo"><p>Close this panel to keep practicing with the click.</p><h1>${db.speed} BPM</h1><input aria-label="Beats per minute" type="range" min="30" max="200" value="${db.speed}"><button class="primary">Start</button></div>`
+      ? `<div class="tempo"><p>Close this panel to keep practicing with the click.</p><h1>${db.speed} BPM</h1><input aria-label="Beats per minute" type="range" min="30" max="200" value="${db.speed}">${metronomeVolumeControl}<button class="primary">Start</button></div>`
       : k === "keys"
         ? keyboard(48, 83)
         : `<p>Read from bottom to top. Each line or space moves one letter higher. After G, start again at A.</p><h3>Treble clef</h3><p>Lines · E G B D F<br>Spaces · F A C E</p><h3>Bass clef</h3><p>Lines · G B D F A<br>Spaces · A C E G</p><p>♯ raises one key, ♭ lowers one key and ♮ cancels a sharp or flat. Middle C is C4.</p>`);
@@ -360,6 +426,7 @@ function tool(k) {
       changeTempo(e.target.value);
       dialog.querySelector("h1").textContent = db.speed + " BPM";
     };
+    updateVolumes();
   }
   paint();
   dialog.showModal();

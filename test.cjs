@@ -56,6 +56,130 @@ const base = require("node:url").pathToFileURL(
     );
     await theme.close();
 
+    let volume = await b.newPage({ viewport: { width: 1376, height: 970 } });
+    await volume.addInitScript(() => {
+      const connect = AudioNode.prototype.connect;
+      window.connections = new Map();
+      AudioNode.prototype.connect = function (node, ...args) {
+        if (!window.connections.has(this)) window.connections.set(this, []);
+        window.connections.get(this).push(node);
+        if (this instanceof OscillatorNode) window.clickEnvelope = node;
+        if (this === window.clickEnvelope) window.clickOutput = node;
+        if (this instanceof AudioBufferSourceNode) window.noteEnvelope = node;
+        if (this === window.noteEnvelope) window.noteOutput = node;
+        return connect.call(this, node, ...args);
+      };
+    });
+    await volume.goto(base + "#path/p1/1");
+    const volumeSlider = volume.locator(".controls [data-click-volume]");
+    const playbackSlider = volume.locator(".controls [data-playback-volume]");
+    const setVolume = async (slider, value) =>
+      slider.evaluate((input, next) => {
+        input.value = next;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }, value);
+    assert.equal(await volumeSlider.inputValue(), "100");
+    assert.equal(await playbackSlider.inputValue(), "100");
+    await setVolume(playbackSlider, "35");
+    await setVolume(volumeSlider, "0");
+    await volume.locator("[data-tick]").click();
+    await volume.waitForFunction(() => window.clickOutput);
+    assert.equal(await volume.evaluate(() => window.clickOutput.gain.value), 0);
+    await volume.locator("#hear").click();
+    await volume.waitForFunction(() => window.noteOutput);
+    assert.ok(
+      await volume.evaluate(() => window.noteOutput !== window.clickOutput),
+    );
+    assert.ok(
+      Math.abs(
+        (await volume.evaluate(
+          () =>
+            window.connections
+              .get(window.noteOutput)
+              .find((node) => node instanceof GainNode).gain.value,
+        )) - 0.35,
+      ) < 0.001,
+    );
+    await setVolume(volumeSlider, "50");
+    await volume.waitForFunction(() => window.clickOutput.gain.value === 0.5);
+    assert.equal(await volume.evaluate(() => window.clickOutput.gain.value), 0.5);
+    await setVolume(playbackSlider, "0");
+    await volume.waitForFunction(
+      () =>
+        window.connections
+          .get(window.noteOutput)
+          .find((node) => node instanceof GainNode).gain.value === 0,
+    );
+    assert.equal(
+      await volume.evaluate(
+        () =>
+          window.connections
+            .get(window.noteOutput)
+            .find((node) => node instanceof GainNode).gain.value,
+      ),
+      0,
+    );
+    assert.equal(await volume.evaluate(() => window.clickOutput.gain.value), 0.5);
+    assert.equal(await volume.locator("#hear").innerText(), "Pause");
+    assert.equal(await volume.locator("[data-tick]").innerText(), "Stop click");
+    await volume.reload();
+    assert.equal(await volumeSlider.inputValue(), "50");
+    assert.equal(await playbackSlider.inputValue(), "0");
+    await volume.locator("#hear").click();
+    await volume.waitForFunction(() => window.noteOutput);
+    await volume.evaluate(() => (window.playbackTestBus = window.noteOutput));
+    await volume.evaluate(() => (location.hash = "#path/intro/2"));
+    await volume.locator(".piano .white").first().click();
+    await volume.waitForFunction(
+      () => window.noteOutput && window.noteOutput !== window.playbackTestBus,
+    );
+    assert.equal(await playbackSlider.inputValue(), "0");
+    await volume.locator('header [data-tool="tempo"]').click();
+    const dialogVolume = volume.locator("dialog [data-click-volume]");
+    assert.equal(await dialogVolume.inputValue(), "50");
+    await setVolume(dialogVolume, "0");
+    await volume.locator('dialog button[aria-label="Close"]').click();
+    assert.equal(await volumeSlider.inputValue(), "0");
+    await volume.reload();
+    assert.equal(await volumeSlider.inputValue(), "0");
+    await volume.close();
+
+    let floating = await b.newPage({ viewport: { width: 390, height: 600 } });
+    await floating.goto(base + "#path/p1/1");
+    const originalPlay = floating.locator("#hear");
+    const floatingPlay = floating.locator(".floating-play");
+    await originalPlay.scrollIntoViewIfNeeded();
+    await floatingPlay.waitFor({ state: "hidden" });
+    await originalPlay.click();
+    assert.equal(await originalPlay.innerText(), "Pause");
+    await floating.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await floatingPlay.waitFor({ state: "visible" });
+    assert.equal(await floatingPlay.getAttribute("aria-label"), "Pause playback");
+    await floatingPlay.click();
+    assert.equal(await originalPlay.innerText(), "Play");
+    await floating.getByRole("button", { name: "Play playback" }).click();
+    assert.equal(await originalPlay.innerText(), "Pause");
+    await floatingPlay.click();
+    assert.equal(await originalPlay.innerText(), "Play");
+    await originalPlay.scrollIntoViewIfNeeded();
+    await floatingPlay.waitFor({ state: "hidden" });
+    await floating.locator("#focus").click();
+    await floating.locator(".expanded").evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await floatingPlay.waitFor({ state: "visible" });
+    await floatingPlay.click();
+    assert.equal(await originalPlay.innerText(), "Pause");
+    await floating.evaluate(() => (location.hash = "#path"));
+    await floating.waitForSelector(".floating-play", { state: "detached" });
+    await floating.evaluate(() => (location.hash = "#path/intro/2"));
+    await floating.locator("#play").waitFor();
+    await floating.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await floatingPlay.waitFor({ state: "visible" });
+    await floatingPlay.click();
+    assert.equal(await floating.locator("#play").innerText(), "Pause");
+    await floating.close();
+
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
     let errors = [];
     p.on("pageerror", (e) => errors.push(e.message));

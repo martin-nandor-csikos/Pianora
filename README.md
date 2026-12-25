@@ -1,6 +1,6 @@
 # Pianora
 
-Open dist/index.html directly in a modern browser. Keep its assets directory, hero.webp, piano.js and favicon.svg beside it. The site needs no network service. Progress, bookmarks, tempo, keyboard range and theme preference are saved in the current browser profile. Moving the site or switching between the dev server and the offline file can change its storage origin.
+Open dist/index.html directly in a modern browser. Keep its assets directory, hero.webp, piano.js and favicon.svg beside it. The site needs no network service. Progress, bookmarks, tempo, playback and metronome volumes, keyboard range and theme preference are saved in the current browser profile. Moving the site or switching between the dev server and the offline file can change its storage origin.
 
 ## Practice
 
@@ -21,6 +21,8 @@ Use npm ci, then npm run dev. Run npm run build to rebuild the offline site. npm
 The src folder contains the application source. course.js lists modules and scales. lessons.js builds practice steps. scores.json stores grouped note events for the draft transcriptions. Each bar contains right and left hand lists. Each event stores onset, duration (both in twelfths of a quarter note) and MIDI pitches. repertoire.js and revisions.js include hand-entered practice arrangements and corrections. music.js handles the display, tempo, playback selection and range checks.
 
 Each piece starts with an approximate performance tempo. A dotted quarter click groups three eighth notes in 6/8, 9/8 and the 3/8 studies. Warm-ups use one quarter note per click. Each piece remembers its own practice tempo. Select Default beside the BPM control to restore its starting tempo.
+Adjust playback and metronome volumes independently in the practice controls. The metronome panel also has a volume control. Set either to 0% to mute it. The virtual piano has its own unchanged volume.
+When the score's play button scrolls out of view, use the floating play/pause button to control playback.
 Drag the playback slider to jump within the selection, or tap a note to set the starting point. Pause keeps your position. The arrow button returns to the beginning of the selection. Use All bars to seek across an entire two-hand score.
 
 ## Piano sound and playback

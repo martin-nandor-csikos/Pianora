@@ -80,10 +80,16 @@ document.addEventListener("click", (e) => {
     setTimeout(() => key.classList.remove("playing"), 320);
   }
 });
+export const metronomeVolumeControl =
+  '<label class="metronome-volume">Metronome <input data-click-volume type="range" min="0" max="100" step="1" aria-label="Metronome volume"><output aria-hidden="true"></output></label>';
+const volumeControls =
+  '<div class="volume-controls"><label class="playback-volume">Playback <input data-playback-volume type="range" min="0" max="100" step="1" aria-label="Playback volume"><output aria-hidden="true"></output></label>' +
+  metronomeVolumeControl +
+  "</div>";
 const bpm =
   '<label><input data-bpm type="number" min="30" max="200" value="60"> BPM</label><button data-tick>Metronome</button>';
 export function notation(s, m) {
-  return `<div class="notation"><div class="controls"><b>${s.prep ? "Warm-up" : s.score ? "Simplified excerpt" : s.region || "Practice"}</b><button id="play">Play</button>${bpm}<label><input id="letters" type="checkbox" checked> Letters</label></div><div class="range"><label>From <select id="from"></select></label><label>To <select id="to"></select></label><label><input id="loop" type="checkbox"> Loop</label><button id="focus">Expand score</button></div><div id="abc"></div><div id="kbd"></div></div>`;
+  return `<div class="notation"><div class="controls"><b>${s.prep ? "Warm-up" : s.score ? "Simplified excerpt" : s.region || "Practice"}</b><button id="play">Play</button>${bpm}<label><input id="letters" type="checkbox" checked> Letters</label>${volumeControls}</div><div class="range"><label>From <select id="from"></select></label><label>To <select id="to"></select></label><label><input id="loop" type="checkbox"> Loop</label><button id="focus">Expand score</button></div><div id="abc"></div><div id="kbd"></div></div>`;
 }
 function parse(token, lower) {
   let [, acc, c, oct, d] = token.match(/([_=^]?)([a-gA-Gz])([,']*)(\d*)/);
@@ -361,7 +367,14 @@ export function setupMusic(s, m, db) {
     );
     function hit(j, d, when = audio().currentTime) {
       if (events[j].n)
-        sound(events[j].n, d + (m.n && !s.prep ? 0.065 : 0), 0.9, when, 0.24);
+        sound(
+          events[j].n,
+          d + (m.n && !s.prep ? 0.065 : 0),
+          0.9,
+          when,
+          0.24,
+          true,
+        );
       timers.push(
         setTimeout(
           () => highlight(j, d),
@@ -479,7 +492,7 @@ ${out(all).length ? "<p>" + (out(here).length ? "This passage goes beyond your k
 }
 export function reader(m, s) {
   let [a, b] = sectionBounds(m, s);
-  return `<div class="notation reader"><div class="controls"><b>Bars ${a + 1}–${b + 1}</b><button id="hear">Play</button>${bpm}<label><input id="letters" type="checkbox" checked> Letters</label></div>
+  return `<div class="notation reader"><div class="controls"><b>Bars ${a + 1}–${b + 1}</b><button id="hear">Play</button>${bpm}<label><input id="letters" type="checkbox" checked> Letters</label>${volumeControls}</div>
 <div class="range"><label>From bar <select id="from"></select></label><label>To <select id="to"></select></label><label><input type="checkbox" id="loop"> Loop</label><label><input id="sustain" type="checkbox"> Sustain</label><label><input id="expression" type="checkbox"> Expressive</label><select aria-label="Hands" id="hands"><option>Both hands</option><option>Right hand</option><option>Left hand</option></select><button id="focus">Expand score</button></div>
 <div class="pages"><button id="prev" aria-label="Previous bars">‹</button><span id="page"></span><button id="next" aria-label="Next bars">›</button><button id="showAll">All bars</button><button id="passage">This section</button></div>
 <div class="rangeAlert"></div><div id="staff"></div><p class="hint">Tap a note to set the playhead. Drag the slider to skip ahead or go back.</p>
@@ -874,7 +887,7 @@ function setupReader(m, s, db) {
         : v < 48
           ? 0.33
           : 0.19;
-      sound(v, sustain, level, when, release);
+      sound(v, sustain, level, when, release, true);
     });
     timers.push(
       setTimeout(
