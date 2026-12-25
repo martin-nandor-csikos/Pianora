@@ -1,6 +1,6 @@
 const fs = require("fs");
 const regions = fs
-  .readFileSync("piano.sfz", "utf8")
+  .readFileSync("src/piano.sfz", "utf8")
   .split("<region>")
   .slice(1)
   .filter((x) => x.includes("vL.flac"));
