@@ -473,7 +473,7 @@ export function rangeNote(m, s, db) {
     [...new Set(list.filter((v) => v < low || v > low + 60))]
       .sort((a, b) => a - b)
       .map(named);
-  return `<div id="rangeNote" class="${out(all).length ? "caution" : ""}"><details ${out(all).length ? "open" : ""}><summary>${out(all).length ? "⚠ Outside your 61 keys" : "✓ Fits your 61 keys"} · ${named(low)}–${named(low + 60)}</summary>
+  return `<div id="rangeNote" class="${out(all).length ? "caution" : ""}"><details ${out(all).length ? "open" : ""}><summary>${out(all).length ? "⚠ Outside of 61 keys" : "✓ 61 key compatible"} · ${named(low)}–${named(low + 60)}</summary>
 ${out(all).length ? "<p>" + (out(here).length ? "This passage goes beyond your keyboard at " + out(here).join(", ") + "." : "This passage fits. Other sections use " + out(all).join(", ") + ".") + " An 88-key piano covers the full range. Practice the missing notes an octave closer to the center.</p>" : ""}
 <label>Lowest key <select id="low">${Array.from({ length: 28 }, (_, i) => '<option value="' + (21 + i) + '" ' + (low === 21 + i ? "selected" : "") + ">" + named(21 + i) + "</option>").join("")}</select></label></details></div>`;
 }
