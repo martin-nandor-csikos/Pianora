@@ -1,0 +1,9 @@
+services:
+  pianora:
+    image: nginx:alpine
+    container_name: pianora
+    restart: unless-stopped
+    ports:
+      - "${PIANORA_PORT:-8080}:80"
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro

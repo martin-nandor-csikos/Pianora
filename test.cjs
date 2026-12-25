@@ -1,0 +1,316 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert");
+const base = require("node:url").pathToFileURL(
+  process.cwd() + "/dist/index.html",
+).href;
+(async () => {
+  let b = await chromium.launch({ channel: "msedge", headless: true });
+  try {
+    let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
+    let errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
+    p.setDefaultTimeout(12000);
+
+    await p.addInitScript(() => {
+      window.attacks = [];
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (node, ...args) {
+        if (
+          this instanceof DynamicsCompressorNode &&
+          node instanceof AudioDestinationNode
+        ) {
+          window.meter = this.context.createAnalyser();
+          connect.call(this, window.meter);
+        }
+        return connect.call(this, node, ...args);
+      };
+      const stop = AudioBufferSourceNode.prototype.stop;
+      AudioBufferSourceNode.prototype.stop = function (t) {
+        if (this.attack) this.attack.stop = t;
+        return stop.call(this, t);
+      };
+      for (let [type, proto] of [
+        ["click", OscillatorNode.prototype],
+        ["key", AudioBufferSourceNode.prototype],
+      ]) {
+        let start = proto.start;
+        proto.start = function (t, ...args) {
+          this.attack = { type, t, rate: this.playbackRate?.value };
+          window.attacks.push(this.attack);
+          return start.call(this, t, ...args);
+        };
+      }
+    });
+    await p.goto(base);
+    await p.waitForTimeout(300);
+    console.log(errors);
+    assert.equal(await p.locator("article").count(), 49);
+    for (const k of ["keys", "tempo", "guide"]) {
+      await p.click(`.practice [data-tool="${k}"]`);
+      await p.waitForSelector("dialog[open]");
+      await p.click('dialog button[aria-label="Close"]');
+      await p.waitForTimeout(50);
+    }
+    await p.screenshot({ path: "home.png" });
+    await p.click(".hero a");
+    await p.click("#finish");
+    await p.reload();
+    await p.click(".back");
+    await p.click(".hero a");
+    assert.match(p.url(), /intro\/1$/);
+    await p.click("nav a:last-child");
+    await p.waitForSelector(".search");
+    assert.equal(await p.locator("article").count(), 31);
+    await p.fill(".search input", "clair");
+    assert.equal(await p.locator("article").count(), 1);
+    await p.click("article .mark");
+    await p.click("header .tools a");
+    await p.waitForSelector("article .mark.on");
+    let open = async (hash) => {
+      await p.goto(base + "#path/" + hash);
+      await p.waitForTimeout(100);
+    };
+    await open("p31/1");
+    assert.equal(await p.inputValue("[data-bpm]"), "44");
+    await p.fill("[data-bpm]", "35");
+    await p.press("[data-bpm]", "Tab");
+    await open("p30/1");
+    assert.equal(await p.inputValue("[data-bpm]"), "50");
+    await open("p31/4");
+    assert.equal(await p.inputValue("[data-bpm]"), "35");
+    await p.getByRole("button", { name: "Default 44" }).click();
+    assert.equal(await p.inputValue("[data-bpm]"), "44");
+    await open("p1/1");
+    assert.ok(await p.locator(".abcjs-note.abcjs-v1").count());
+    await open("intro/2");
+    assert.equal(await p.inputValue("[data-bpm]"), "60");
+
+    const seek = p.locator(".transport input");
+    const position = async () => Number(await seek.inputValue());
+    await p.locator("#abc .abcjs-note").nth(4).click();
+    assert.match(await p.innerText(".transport output"), /Note 5 /);
+    await p.click("#play");
+    await p.waitForTimeout(140);
+    await p.click("#play");
+    const paused = await position();
+    assert.ok(paused >= 4);
+    await p.waitForTimeout(140);
+    assert.equal(await position(), paused);
+    await p.fill("[data-bpm]", "120");
+    await p.press("[data-bpm]", "Tab");
+    await p.selectOption("#from", "1");
+    await p.selectOption("#to", "1");
+    await p.click("#play");
+    await p.waitForSelector(".playing");
+    await p.waitForTimeout(670);
+    assert.equal(await p.innerText("#play"), "Play");
+    await p.check("#loop");
+    await p.click("#play");
+    await p.waitForTimeout(720);
+    assert.equal(await p.innerText("#play"), "Pause");
+    assert.ok((await position()) < 2);
+    await p.click("#play");
+    await p.uncheck("#loop");
+    await p.click("[data-tick]");
+    await p.click("[data-tick]");
+    await open("intro/2");
+    await p.click("#focus");
+    await p.fill("[data-bpm]", "60");
+    await p.press("[data-bpm]", "Tab");
+    await p.click("#play");
+    await p.waitForSelector(".playhead");
+    await p.waitForTimeout(2250);
+    await p.screenshot({ path: "practice.png" });
+    await p.click("#play");
+    await p.keyboard.press("Escape");
+    await open("p27/1");
+
+    assert.match(await p.innerText("#rangeNote"), /Outside/);
+    await p.selectOption("#low", "28");
+    if (!(await p.isVisible("#low"))) await p.click("#rangeNote summary");
+    await p.selectOption("#low", "36");
+    await p.click("#focus");
+    await p.waitForTimeout(100);
+    await p.click("#hear");
+    await p.waitForSelector(".playing");
+    await p.screenshot({ path: "piano-score.png" });
+    await p.click("#hear");
+    await p.keyboard.press("Escape");
+    await p.click("#showAll");
+    await p.click("#next");
+
+    assert.match(await p.innerText(".transport output"), /Bar 5 /);
+    await p.click("#hear");
+    await seek.scrollIntoViewIfNeeded();
+    const rail = await seek.boundingBox();
+    await p.mouse.move(rail.x + 20, rail.y + 10);
+    await p.mouse.down();
+    await p.mouse.move(rail.x + rail.width * 0.65, rail.y + 10, { steps: 5 });
+    await p.mouse.up();
+    await p.waitForTimeout(150);
+    assert.equal(await p.innerText("#hear"), "Pause");
+    assert.ok(
+      (await position()) > Number(await seek.getAttribute("max")) * 0.55,
+    );
+    await p.click("#hear");
+    await p.click("#passage");
+    await p.locator("#staff .abcjs-note.abcjs-v0").nth(5).click();
+    assert.equal(await position(), 20);
+    await p.click("#hear");
+    await p.locator("#staff .abcjs-note.abcjs-v0").nth(9).click();
+    assert.ok((await position()) >= 36);
+    await p.click("#hear");
+    await p.click(".transport button");
+    assert.equal(await position(), 0);
+    await p.selectOption("#hands", { label: "Left hand" });
+    await p.click("#hear");
+    await p.waitForSelector(".playing");
+    await p.click("#hear");
+
+    await open("p30/4");
+    await p.click("#showAll");
+    for (let i = 0; i < 4; i++) await p.click("#next");
+    assert.match(await p.innerText("#page"), /17–20/);
+    await p.click("#hear");
+    await p.waitForTimeout(200);
+    assert.match(await p.innerText(".transport output"), /Bar 17 /);
+    await p.click("#hear");
+    await p.click('[data-bar="18"]');
+    await p.click("#hear");
+    await p.waitForTimeout(200);
+    assert.match(await p.innerText(".transport output"), /Bar 19 /);
+    await p.click("#hear");
+    await p.click("#passage");
+    assert.ok(await p.isChecked("#sustain"));
+    await p.selectOption("#hands", { label: "Left hand" });
+    await p.fill("[data-bpm]", "120");
+    await p.press("[data-bpm]", "Tab");
+    await p.click("[data-tick]");
+    await p.waitForTimeout(210);
+    await p.evaluate(() => (window.attacks = []));
+    await p.click("#hear");
+    await p.waitForTimeout(1180);
+    const verifyClick = async (min) => {
+      let events = await p.evaluate(() => window.attacks);
+      const ticks = events.filter((e) => e.type === "click");
+      const keys = events.filter((e) => e.type === "key");
+      console.log(
+        "Metronome verification",
+        ticks.length,
+        "beats",
+        keys.length,
+        "notes",
+      );
+      assert.ok(ticks.length >= min);
+      for (let [i, event] of ticks.entries()) {
+        assert.ok(
+          keys.some((k) => Math.abs(k.t - event.t) < 0.002),
+          JSON.stringify(events),
+        );
+        if (i) assert.ok(Math.abs(event.t - ticks[i - 1].t - 0.5) < 0.002);
+      }
+    };
+    await verifyClick(3);
+    const audio = await p.evaluate(() => {
+      const buf = new Float32Array(window.meter.fftSize);
+      window.meter.getFloatTimeDomainData(buf);
+      const key = window.attacks.find((e) => e.type === "key");
+      return {
+        duration: key.stop - key.t,
+        peak: Math.max(...buf.map(Math.abs)),
+      };
+    });
+    console.log("Sustained bass", audio);
+    assert.ok(audio.duration > 2 && audio.peak > 0.001 && audio.peak < 1);
+    await p.click("[data-tick]");
+    await p.evaluate(() => (window.attacks = []));
+    await p.waitForTimeout(300);
+    await p.click("[data-tick]");
+    await p.waitForTimeout(1220);
+    await verifyClick(2);
+    await p.click("#hear");
+    await p.click("[data-tick]");
+    await p.uncheck("#sustain");
+    await p.click(".transport button");
+    await p.evaluate(() => (window.attacks = []));
+    await p.click("#hear");
+    await p.waitForTimeout(300);
+    const dryLength = await p.evaluate(
+      () => window.attacks[0].stop - window.attacks[0].t,
+    );
+    assert.ok(dryLength < audio.duration - 1);
+    await p.click("#hear");
+    await p.check("#sustain");
+    let tally = 0;
+    for (let n = 1; n <= 31; n++) {
+      await open("p" + n + "/1");
+      assert.match(await p.locator(".controls").innerText(), /Default [0-9]+/);
+
+      assert.ok(await p.locator("#staff svg").count(), n + " missing");
+      let issues = await p.evaluate(() => {
+        let $ = (s) => document.querySelector(s);
+        $("#showAll").click();
+        let hands = [0, 0],
+          measures = {},
+          warnings = [],
+          total = 0;
+        do {
+          total += document.querySelectorAll(".system").length;
+          for (let g of document.querySelectorAll(".system")) {
+            for (let h of [0, 1])
+              for (let note of g.querySelectorAll(
+                ".abcjs-note.abcjs-v" + h + "[aria-label]",
+              )) {
+                hands[h]++;
+                const bar = note.dataset.measure;
+                measures[bar] ??= [0, 0];
+                measures[bar][h]++;
+              }
+            if (
+              !g.querySelector("svg") ||
+              !g.querySelector(".abcjs-note[aria-label]")
+            )
+              warnings.push(g.querySelector("small").innerText);
+          }
+          if ($("#next").disabled) break;
+          $("#next").click();
+        } while (total < 150);
+        return [warnings, total, hands, measures];
+      });
+
+      assert.deepEqual(issues[0], []);
+      assert.ok(
+        issues[2].every((count) => count > 0),
+        "Missing hand " + n,
+      );
+      if (n === 27)
+        for (let k = 1; k <= 69; k++)
+          assert.ok(issues[3][k]?.[1], "Missing bass at " + k);
+      if (n === 30) {
+        console.log(
+          "Trill and runs",
+          [11, 58, 59, 60, 61].map((k) => issues[3][k]),
+        );
+        assert.deepEqual(
+          [11, 58, 59, 60, 61].map((k) => issues[3][k][0]),
+          [14, 19, 36, 13, 14],
+        );
+      }
+      tally += issues[1];
+    }
+    console.log("Systems", tally);
+    await p.setViewportSize({ width: 390, height: 844 });
+    for (let route of ["intro/0", "p31/1", "p27/1", "s12/1", "p1/1"]) {
+      await open(route);
+      assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
+    }
+    console.log("Errors", errors);
+    assert.equal(errors.length, 0);
+    console.log("Passed");
+  } finally {
+    await b.close();
+  }
+})();
