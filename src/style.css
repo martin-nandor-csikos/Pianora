@@ -128,6 +128,11 @@ nav a.current:after {
   font-size: 14px;
   gap: 21px;
 }
+.tools [data-theme-toggle] {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
 .tools a {
   padding-left: 21px;
   border-left: 1px solid #dcded8;
@@ -1215,4 +1220,175 @@ dialog p,
 .bar-starts button[aria-current="true"] {
   background: var(--green);
   color: white;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e4eee7;
+  --green: #9cdbb5;
+  --muted: #aabbb0;
+  --line: #394b40;
+}
+[data-theme="dark"] body {
+  background: #101b16;
+}
+[data-theme="dark"] header {
+  background: #17251d;
+}
+[data-theme="dark"] .brand,
+[data-theme="dark"] h1 {
+  color: #d7eddd;
+}
+[data-theme="dark"] .brand svg {
+  color: #2a694d;
+}
+[data-theme="dark"] nav a,
+[data-theme="dark"] .tools {
+  color: #bdccc2;
+}
+[data-theme="dark"] nav a.current,
+[data-theme="dark"] .current,
+[data-theme="dark"] .on {
+  color: var(--green);
+}
+[data-theme="dark"] .tools a {
+  border-color: var(--line);
+}
+[data-theme="dark"] button:hover,
+[data-theme="dark"] a:hover {
+  color: #b7e9c9;
+}
+[data-theme="dark"] .hero {
+  background-image:
+    linear-gradient(
+      90deg,
+      #15271bef 0%,
+      #1b3024e8 28%,
+      #1b302499 48%,
+      #10201733 100%
+    ),
+    url(/hero.webp);
+}
+[data-theme="dark"] .hero p {
+  color: #d0dfd4;
+}
+[data-theme="dark"] article,
+[data-theme="dark"] .box,
+[data-theme="dark"] dialog,
+[data-theme="dark"] .expanded {
+  background: #1c2b22;
+}
+[data-theme="dark"] .next article {
+  background: #253d2e;
+  border-color: #6da483;
+}
+[data-theme="dark"] select,
+[data-theme="dark"] .search,
+[data-theme="dark"] .secondary,
+[data-theme="dark"] .controls button,
+[data-theme="dark"] .guide button,
+[data-theme="dark"] .edit button,
+[data-theme="dark"] [data-bpm] {
+  background: #273a2e;
+  border-color: #52695a;
+  color: var(--ink);
+}
+[data-theme="dark"] .search input {
+  background: transparent;
+  color: var(--ink);
+}
+[data-theme="dark"] .levelhead small,
+[data-theme="dark"] em,
+[data-theme="dark"] .tile {
+  background: #284a36;
+  color: #b4e1c4;
+}
+[data-theme="dark"] .Scale {
+  background: #39304c;
+  color: #dcc8f2;
+}
+[data-theme="dark"] .Piece {
+  background: #493a26;
+  color: #f0d09a;
+}
+[data-theme="dark"] .marker,
+[data-theme="dark"] .step span {
+  background: #263a2d;
+  border-color: #6c8373;
+}
+[data-theme="dark"] .row:not(:last-child) .marker:after {
+  border-color: #52695a;
+}
+[data-theme="dark"] .next .marker,
+[data-theme="dark"] .complete .marker {
+  background: #34795a;
+  border-color: #8bcfa8;
+  color: white;
+  box-shadow: none;
+}
+[data-theme="dark"] .ring {
+  background: conic-gradient(var(--green) var(--pct), #3b5042 0);
+}
+[data-theme="dark"] .ring b {
+  background: #1c2b22;
+}
+[data-theme="dark"] .metric,
+[data-theme="dark"] .practice button,
+[data-theme="dark"] .metric svg,
+[data-theme="dark"] .practice button svg {
+  color: #b6cdbd;
+}
+[data-theme="dark"] .bar {
+  background: #3b5042;
+}
+[data-theme="dark"] .selected,
+[data-theme="dark"] .step:hover,
+[data-theme="dark"] .deps a,
+[data-theme="dark"] .guide,
+[data-theme="dark"] .queue button,
+[data-theme="dark"] #rangeNote {
+  background: #2a4634;
+  color: #b6e4c7;
+}
+[data-theme="dark"] .controls {
+  background: #24372b;
+}
+[data-theme="dark"] .primary,
+[data-theme="dark"] #play,
+[data-theme="dark"] #hear,
+[data-theme="dark"] .bar-starts button[aria-current="true"] {
+  background: #34795a;
+  color: white;
+}
+[data-theme="dark"] .primary:hover {
+  background: #438d69;
+}
+[data-theme="dark"] .queue button.playing,
+[data-theme="dark"] .controls button.running,
+[data-theme="dark"] .running {
+  background: #573b28;
+  color: #ffd2a5;
+}
+[data-theme="dark"] #rangeNote.caution,
+[data-theme="dark"] .rangeAlert:not(:empty) {
+  background: #503c24;
+  color: #ffdaaa;
+}
+[data-theme="dark"] #rangeNote.caution details,
+[data-theme="dark"] #rangeNote.caution p {
+  color: #ffdaaa;
+}
+[data-theme="dark"] #abc,
+[data-theme="dark"] .system {
+  background: #f7f9f4;
+  color: #19251c;
+}
+[data-theme="dark"] .system small {
+  color: #526258;
+}
+[data-theme="dark"] .abcjs-lyric {
+  fill: #205843;
+}
+[data-theme="dark"] .piano .white {
+  color: #202f29;
 }

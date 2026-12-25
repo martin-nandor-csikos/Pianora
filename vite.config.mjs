@@ -14,6 +14,7 @@ export default defineConfig({
       closeBundle() {
         fs.copyFileSync("public/hero.webp", "dist/hero.webp");
         fs.copyFileSync("public/piano.js", "dist/piano.js");
+        fs.copyFileSync("public/favicon.svg", "dist/favicon.svg");
         let html = fs.readFileSync("dist/index.html", "utf8");
         html = html
           .replace(

@@ -32,6 +32,8 @@ import {
   ListMusic,
   BookOpenText,
   Target,
+  Moon,
+  Sun,
 } from "lucide";
 import { modules, levels } from "./course";
 import { byId } from "./lessons";
@@ -74,6 +76,8 @@ const icons = {
   ListMusic,
   BookOpenText,
   Target,
+  Moon,
+  Sun,
 };
 const icon = (name) => '<i data-lucide="' + name + '"></i>';
 const $ = (s) => document.querySelector(s),
@@ -82,6 +86,21 @@ const db = JSON.parse(
   localStorage.pianora || '{"done":{},"saved":[],"last":{},"speed":60}',
 );
 const save = () => (localStorage.pianora = JSON.stringify(db));
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const dark = (db.theme || (systemTheme.matches ? "dark" : "light")) === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const button = document.querySelector("[data-theme-toggle]");
+  if (button) {
+    button.setAttribute("aria-pressed", String(dark));
+    button.innerHTML = icon(dark ? "sun" : "moon");
+    paint();
+  }
+}
+systemTheme.addEventListener("change", () => {
+  if (!db.theme) applyTheme();
+});
+applyTheme();
 let filter = -1,
   q = "",
   mode = "path",
@@ -143,7 +162,7 @@ function draw() {
       )
       .join(
         "",
-      )}</nav><div class="tools"><button data-tool="tempo" title="Metronome">${icon("metronome")}<span>Metronome</span></button><a aria-label="Saved modules" title="Saved modules" class="${mode === "saved" ? "current" : ""}" href="#saved">${icon("bookmark")}</a></div></div>`;
+      )}</nav><div class="tools"><button data-tool="tempo" title="Metronome">${icon("metronome")}<span>Metronome</span></button><button data-theme-toggle aria-label="Dark mode" title="Dark mode" aria-pressed="${document.documentElement.dataset.theme === "dark"}">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}</button><a aria-label="Saved modules" title="Saved modules" class="${mode === "saved" ? "current" : ""}" href="#saved">${icon("bookmark")}</a></div></div>`;
   if (active && !active.steps[idx]) idx = 0;
   if (active) lesson();
   else home();
@@ -348,6 +367,13 @@ function tool(k) {
 document.addEventListener("click", (e) => {
   let b = e.target.closest("button,a");
   if (!b) return;
+  if (b.hasAttribute("data-theme-toggle")) {
+    db.theme =
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    save();
+    applyTheme();
+    return;
+  }
   if (
     b.hasAttribute("data-tick") ||
     (b.closest("header") && met && b.dataset.tool)

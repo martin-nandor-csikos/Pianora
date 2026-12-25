@@ -6,6 +6,56 @@ const base = require("node:url").pathToFileURL(
 (async () => {
   let b = await chromium.launch({ channel: "msedge", headless: true });
   try {
+    let theme = await b.newPage({ viewport: { width: 390, height: 844 } });
+    await theme.emulateMedia({ colorScheme: "dark" });
+    await theme.goto(base);
+    const themeButton = theme.getByRole("button", { name: "Dark mode" });
+    assert.equal(await theme.locator("html").getAttribute("data-theme"), "dark");
+    assert.equal(await themeButton.getAttribute("aria-pressed"), "true");
+    assert.ok(await themeButton.isVisible());
+    const favicon = await theme.locator('link[rel="icon"]').getAttribute("href");
+    assert.ok(
+      require("node:fs").existsSync(
+        require("node:url").fileURLToPath(new URL(favicon, base)),
+      ),
+    );
+    await theme.emulateMedia({ colorScheme: "light" });
+    await theme.waitForFunction(
+      () => document.documentElement.dataset.theme === "light",
+    );
+    assert.equal(await theme.locator("html").getAttribute("data-theme"), "light");
+    await theme.emulateMedia({ colorScheme: "dark" });
+    await theme.waitForFunction(
+      () => document.documentElement.dataset.theme === "dark",
+    );
+    await themeButton.click();
+    await theme.reload();
+    assert.equal(await theme.locator("html").getAttribute("data-theme"), "light");
+    await themeButton.click();
+    await theme.goto(base + "#path/p1/1");
+    assert.equal(await theme.locator("html").getAttribute("data-theme"), "dark");
+    assert.equal(
+      await theme
+        .locator(".system")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgb(247, 249, 244)",
+    );
+    await theme.locator("[data-tick]").click();
+    await themeButton.click();
+    assert.equal(await theme.locator("[data-tick]").innerText(), "Stop click");
+    await themeButton.click();
+    await theme.locator("[data-tick]").click();
+    await theme.goto(base + "#path/intro/2");
+    assert.equal(
+      await theme
+        .locator(".piano .white")
+        .first()
+        .evaluate((el) => getComputedStyle(el).color),
+      "rgb(32, 47, 41)",
+    );
+    await theme.close();
+
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
     let errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
