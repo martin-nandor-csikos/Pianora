@@ -10,6 +10,8 @@ export const composerNames = { Traditional: "Hagyományos", Anonymous: "Ismeretl
 export const labels = {
   phrase: "Frázis",
   prepare: "Előkészítés",
+  chords: "Akkordok megismerése",
+  chordsArp: "Akkordok és arpeggiók",
   warmup: "Kezdd ezzel a {key} bemelegítéssel.",
   practice: "A részlet gyakorlása",
   playWhole: "A teljes darab lejátszása",
@@ -296,6 +298,7 @@ export const foundation = {
       ["Mélyebb hangok olvasása", "A basszuskulcs általában a bal kezet vezeti; két pontja alulról a negyedik vonalat fogja közre — ez az F3 hang. A középső C közvetlenül a rendszer feletti pótvonalon áll. Haladj lefelé C-től a bal hüvelykujjaddal (1) F-ig a kisujjaddal (5)."],
       ["Fekete billentyűk és szünetek", "A kereszt ♯ egy billentyűvel emel (jobbra), a bé ♭ egy billentyűvel mélyít (balra). A C♯ és D♭ ugyanaz a fekete billentyű. A negyedszünet jele alatt emeld fel az ujjad, és maradj 1 ütésig csendben."],
       ["Két kéz olvasása", "A kapoccsal összekötött két vonalrendszer alkotja a zongorakottát (felül violinkulcs, alul basszuskulcs). Az egymás alatt álló hangok egyszerre szólnak. Az 1. ütésen játssz egy mély C-t bal kézzel, és tartsd lent mind a 4 ütésig, miközben a jobb kéz játszik felette."],
+      ["Akkordok és arpeggiók", "Az akkord három vagy több, egymás fölé írt és egyszerre megszólaltatott hang — a dúr akkordok derűsen (pl. C–E–G), a moll akkordok lágyabban vagy szomorúbban (pl. A–C–E) szólnak. Az arpeggió (bontott akkord) pontosan ugyanezeket a hangokat szólaltatja meg egymás után. Először fogd össze az akkordot, majd bontsd ki."],
     ],
   },
 };

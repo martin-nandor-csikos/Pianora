@@ -72,6 +72,7 @@ export default {
   playback: "Playback",
   playbackVolume: "Playback volume",
   warmup: "Warm-up",
+  chordsDrill: "Chords & arpeggios",
   simplifiedExcerpt: "Simplified excerpt",
   practice: "Practice",
   letters: "Letters",

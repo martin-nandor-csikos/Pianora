@@ -32,7 +32,7 @@ const base = require("node:url").pathToFileURL(
     await theme.reload();
     assert.equal(await theme.locator("html").getAttribute("data-theme"), "light");
     await themeButton.click();
-    await theme.goto(base + "#path/p1/1");
+    await theme.goto(base + "#path/p1/2");
     assert.equal(await theme.locator("html").getAttribute("data-theme"), "dark");
     assert.equal(
       await theme
@@ -70,7 +70,7 @@ const base = require("node:url").pathToFileURL(
         return connect.call(this, node, ...args);
       };
     });
-    await volume.goto(base + "#path/p1/1");
+    await volume.goto(base + "#path/p1/2");
     const volumeSlider = volume.locator(".controls [data-click-volume]");
     const playbackSlider = volume.locator(".controls [data-playback-volume]");
     const setVolume = async (slider, value) =>
@@ -145,7 +145,7 @@ const base = require("node:url").pathToFileURL(
     await volume.close();
 
     let floating = await b.newPage({ viewport: { width: 390, height: 600 } });
-    await floating.goto(base + "#path/p1/1");
+    await floating.goto(base + "#path/p1/2");
     const originalPlay = floating.locator("#hear");
     const floatingPlay = floating.locator(".floating-play");
     await originalPlay.scrollIntoViewIfNeeded();
@@ -351,7 +351,7 @@ const base = require("node:url").pathToFileURL(
     await localized.locator("#play").click();
     await localized.goto(base + "#path/s0/0");
     assert.match(await localized.locator(".title h2").innerText(), /C-dúr skála/);
-    await localized.goto(base + "#path/p30/1");
+    await localized.goto(base + "#path/p30/2");
     assert.equal(await localized.locator("#hands option").first().innerText(), "Mindkét kéz");
     assert.match(await localized.locator(".source p").textContent(), /Szerkesztő/);
     await localized.locator("#to").selectOption({ index: 2 });
@@ -397,6 +397,9 @@ const base = require("node:url").pathToFileURL(
     await letters.locator("#finish").click();
     await letters.waitForURL(/p1\/1$/);
     assert.equal(await letters.locator("#letters").isChecked(), false);
+    assert.equal(await letters.locator("#abc .abcjs-lyric").count(), 0);
+    await letters.goto(base + "#path/p1/2");
+    assert.equal(await letters.locator("#letters").isChecked(), false);
     assert.equal(await letters.locator("#staff .abcjs-lyric").count(), 0);
     await letters.reload();
     assert.equal(await letters.locator("#letters").isChecked(), false);
@@ -405,7 +408,7 @@ const base = require("node:url").pathToFileURL(
     assert.equal(await letters.locator("#abc .abcjs-lyric").count(), 0);
     await letters.locator("#letters").check();
     assert.ok(await letters.locator("#abc .abcjs-lyric").count());
-    await letters.goto(base + "#path/p1/1");
+    await letters.goto(base + "#path/p1/2");
     assert.equal(await letters.locator("#letters").isChecked(), true);
     assert.ok(await letters.locator("#staff .abcjs-lyric").count());
     await letters.close();
@@ -417,10 +420,10 @@ const base = require("node:url").pathToFileURL(
       assert.equal(await fullPiece.locator("#to").inputValue(), lastBar);
       assert.ok((await fullPiece.locator(".reader .controls b").innerText()).includes(`1–${Number(lastBar) + 1}`));
     };
-    await fullPiece.goto(base + "#pieces/p30/3");
+    await fullPiece.goto(base + "#pieces/p30/4");
     assert.equal(await fullPiece.locator("#openScore").innerText(), "Full piece");
     await fullPiece.locator("#openScore").click();
-    await fullPiece.waitForURL(/pieces\/p30\/4$/);
+    await fullPiece.waitForURL(/pieces\/p30\/6$/);
     await fullPiece.locator("#hear").waitFor();
     await assertFullPiece();
     await fullPiece.locator("#passage").click();
@@ -431,9 +434,20 @@ const base = require("node:url").pathToFileURL(
     await fullPiece.selectOption("[data-language]", "hu");
     assert.equal(await fullPiece.locator("#openScore").innerText(), "Teljes darab");
     await fullPiece.locator("#openScore").click();
-    await fullPiece.waitForURL(/path\/p1\/1$/);
+    await fullPiece.waitForURL(/path\/p1\/2$/);
     await fullPiece.locator("#hear").waitFor();
     await assertFullPiece();
+    // Verify new chord & arpeggio submodule renders and plays multi-note chords in EN & HU
+    await fullPiece.goto(base + "#path/p12/1");
+    assert.match(await fullPiece.locator(".content h2").innerText(), /Akkordok/);
+    assert.ok(await fullPiece.locator("#abc .abcjs-note").count());
+    await fullPiece.locator("#abc .abcjs-note").first().click();
+    assert.ok((await fullPiece.locator(".piano .playing").count()) >= 3);
+    await fullPiece.selectOption("[data-language]", "en");
+    assert.match(await fullPiece.locator(".content h2").innerText(), /Chords & arpeggios/);
+    await fullPiece.goto(base + "#path/read/5");
+    assert.match(await fullPiece.locator(".content h2").innerText(), /Chords and arpeggios/);
+    assert.ok(await fullPiece.locator("#abc .abcjs-note").count());
     await fullPiece.close();
 
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
@@ -503,17 +517,17 @@ const base = require("node:url").pathToFileURL(
       await p.goto(base + "#path/" + hash);
       await p.waitForTimeout(100);
     };
-    await open("p31/1");
+    await open("p31/2");
     assert.equal(await p.inputValue("[data-bpm]"), "44");
     await p.fill("[data-bpm]", "35");
     await p.press("[data-bpm]", "Tab");
-    await open("p30/1");
+    await open("p30/2");
     assert.equal(await p.inputValue("[data-bpm]"), "50");
-    await open("p31/4");
+    await open("p31/6");
     assert.equal(await p.inputValue("[data-bpm]"), "35");
     await p.getByRole("button", { name: "Default 44" }).click();
     assert.equal(await p.inputValue("[data-bpm]"), "44");
-    await open("p1/1");
+    await open("p1/2");
     assert.ok(await p.locator(".abcjs-note.abcjs-v1").count());
     await open("intro/2");
     assert.equal(await p.inputValue("[data-bpm]"), "60");
@@ -556,7 +570,7 @@ const base = require("node:url").pathToFileURL(
     await p.screenshot({ path: "practice.png" });
     await p.click("#play");
     await p.keyboard.press("Escape");
-    await open("p27/1");
+    await open("p27/2");
 
     assert.match(await p.innerText("#rangeNote"), /Outside/);
     await p.selectOption("#low", "28");
@@ -600,7 +614,7 @@ const base = require("node:url").pathToFileURL(
     await p.waitForSelector(".playing");
     await p.click("#hear");
 
-    await open("p30/4");
+    await open("p30/6");
     await p.click("#showAll");
     for (let i = 0; i < 4; i++) await p.click("#next");
     assert.match(await p.innerText("#page"), /17–20/);
@@ -676,7 +690,7 @@ const base = require("node:url").pathToFileURL(
     await p.check("#sustain");
     let tally = 0;
     for (let n = 1; n <= 31; n++) {
-      await open("p" + n + "/1");
+      await open("p" + n + "/2");
       assert.match(await p.locator(".controls").innerText(), /Default [0-9]+/);
 
       assert.ok(await p.locator("#staff svg").count(), n + " missing");
@@ -733,7 +747,7 @@ const base = require("node:url").pathToFileURL(
     }
     console.log("Systems", tally);
     await p.setViewportSize({ width: 390, height: 844 });
-    for (let route of ["intro/0", "p31/1", "p27/1", "s12/1", "p1/1"]) {
+    for (let route of ["intro/0", "p31/2", "p27/2", "s12/1", "p1/2", "p12/1"]) {
       await open(route);
       assert.equal(await p.evaluate(() => document.body.scrollWidth), 390);
     }

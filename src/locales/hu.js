@@ -72,6 +72,7 @@ export default {
   playback: "Lejátszás",
   playbackVolume: "Lejátszás hangereje",
   warmup: "Bemelegítés",
+  chordsDrill: "Akkordok és arpeggiók",
   simplifiedExcerpt: "Egyszerűsített részlet",
   practice: "Gyakorlás",
   letters: "Hangnevek",

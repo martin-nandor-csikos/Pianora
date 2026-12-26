@@ -1,4 +1,5 @@
 import { modules, scales } from "./course";
+import { sectionChords, chordAbc, chordText } from "./chords";
 
 export const byId = (id) => modules.find((m) => m.id === id);
 const parts = [
@@ -345,6 +346,12 @@ export function steps(m) {
         "Two staves joined by a brace form a grand staff (treble on top, bass on bottom). Notes lined up vertically sound at the same instant. Play a low C with your left hand on beat 1 and hold it down for all 4 beats while your right hand plays above it.",
         "C2 D2 E2 F2 | G4 C4",
       ),
+      lesson(
+        "Chords and arpeggios",
+        "A chord is three or more notes stacked vertically and played together—major chords sound bright (like C–E–G), while minor chords sound warm or sad (like A–C–E). An arpeggio (broken chord) uses the exact same chord notes played one at a time. Press each chord as a block first, then roll its notes.",
+        '"C"[CEG]2 C E G | "Am"[A,CE]2 A, C E',
+        { chords: true, prep: true },
+      ),
     ];
   let a = scales[m.key].split(" "),
     seq = a.join(" "),
@@ -423,12 +430,19 @@ export function steps(m) {
     let shared = { section, region, deps: [...new Set(deps)], part: i };
     let drill =
       i % 3 === 0 ? seq : i % 3 === 1 ? tri : a.slice().reverse().join(" ");
+    let chordSpec = sectionChords[m.n]?.[i] || { chords: ["C"], arp: false };
     return [
       lesson(
         "Prepare · " + skill[0],
         skill[1] + " Start with this " + m.key + " warm-up.",
         drill,
         { ...shared, prep: true },
+      ),
+      lesson(
+        chordSpec.arp ? "Chords & arpeggios" : "Learn the chords",
+        chordText(chordSpec, "en"),
+        chordAbc(chordSpec),
+        { ...shared, prep: true, chords: true, chordSpec },
       ),
       lesson(
         "Practice the passage",

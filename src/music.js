@@ -140,10 +140,10 @@ const volumeControls = () =>
 const bpm = () =>
   `<label><input data-bpm type="number" min="30" max="200" value="60"> BPM</label><button data-tick>${t("metronome")}</button>`;
 export function notation(s, m) {
-  return `<div class="notation"><div class="controls"><b>${s.prep ? t("warmup") : s.score ? t("simplifiedExcerpt") : s.region || t("practice")}</b><button id="play">${t("play")}</button>${bpm()}<label><input id="letters" type="checkbox" checked> ${t("letters")}</label>${volumeControls()}</div><div class="range"><label>${t("from")} <select id="from"></select></label><label>${t("to")} <select id="to"></select></label><label><input id="loop" type="checkbox"> ${t("loop")}</label><button id="focus">${t("expandScore")}</button></div><div id="abc"></div><div id="kbd"></div></div>`;
+  return `<div class="notation"><div class="controls"><b>${s.chords ? t("chordsDrill") : s.prep ? t("warmup") : s.score ? t("simplifiedExcerpt") : s.region || t("practice")}</b><button id="play">${t("play")}</button>${bpm()}<label><input id="letters" type="checkbox" checked> ${t("letters")}</label>${volumeControls()}</div><div class="range"><label>${t("from")} <select id="from"></select></label><label>${t("to")} <select id="to"></select></label><label><input id="loop" type="checkbox"> ${t("loop")}</label><button id="focus">${t("expandScore")}</button></div><div id="abc"></div><div id="kbd"></div></div>`;
 }
-function parse(token, lower) {
-  let [, acc, c, oct, d] = token.match(/([_=^]?)([a-gA-Gz])([,']*)(\d*)/);
+function parseSingle(raw, lower) {
+  let [, acc, c, oct] = raw.match(/([_=^]?)([a-gA-Gz])([,']*)/);
   let n =
     c === "z"
       ? null
@@ -156,13 +156,41 @@ function parse(token, lower) {
   let label = n
     ? c.toUpperCase() + (acc === "^" ? "♯" : acc === "_" ? "♭" : "")
     : "*";
+  let shifted = lower
+    ? acc + (c === c.toUpperCase() ? c + "," : c.toUpperCase())
+    : raw;
+  return { n, label, shifted };
+}
+function parse(token, lower) {
+  let [, chordLabel = "", body, d] = token.match(
+    /^(?:"([^"]*)")?(\[[^\]]+\]|[_=^]?[a-gA-Gz][,']*)(\d*)$/,
+  );
+  if (body.startsWith("[")) {
+    let parts = body
+      .slice(1, -1)
+      .match(/[_=^]?[a-gA-G][,']*/g)
+      .map((x) => parseSingle(x, lower));
+    let pitches = parts.map((x) => x.n).filter(Boolean);
+    return {
+      n: pitches[0] ?? null,
+      pitches,
+      label: parts.map((x) => x.label).join("·"),
+      d: +d || 1,
+      token:
+        (chordLabel ? '"' + chordLabel + '"' : "") +
+        "[" +
+        parts.map((x) => x.shifted).join("") +
+        "]" +
+        d,
+    };
+  }
+  let s = parseSingle(body, lower);
   return {
-    n,
-    label,
+    n: s.n,
+    pitches: s.n ? [s.n] : [],
+    label: s.label,
     d: +d || 1,
-    token: lower
-      ? acc + (c === c.toUpperCase() ? c + "," : c.toUpperCase()) + d
-      : token,
+    token: (chordLabel ? '"' + chordLabel + '"' : "") + s.shifted + d,
   };
 }
 
@@ -308,9 +336,9 @@ export function setupMusic(s, m, db) {
     }
     focus.onclick = expand;
     let lines = s.notes.split("|").flatMap((bar) => {
-      let notes = bar
-        .match(/[_=^]?[a-gA-Gz][,']*\d*/g)
-        .map((x) => parse(x, s.lower));
+      let notes = (
+        bar.match(/(?:"[^"]*")?(?:\[[^\]]+\]|[_=^]?[a-gA-Gz][,']*)\d*/g) || []
+      ).map((x) => parse(x, s.lower));
       let groups = [];
       while (notes.length) {
         let chunk = notes.splice(0, innerWidth < 600 ? 6 : 12);
@@ -414,21 +442,25 @@ export function setupMusic(s, m, db) {
       silence();
       render();
     };
-    let pitches = events.filter((x) => x.n).map((x) => x.n);
+    let pitches = events.flatMap((x) => x.pitches);
     document.querySelector("#kbd").innerHTML = keyboard(
       Math.min(...pitches) < 48 ? 36 : Math.min(...pitches) < 60 ? 48 : 60,
       Math.max(...pitches) >= 72 ? 84 : 72,
     );
     function hit(j, d, when = audio().currentTime) {
-      if (events[j].n)
-        sound(
-          events[j].n,
-          d + (m.n && !s.prep ? 0.065 : 0),
-          0.9,
-          when,
-          0.24,
-          true,
-        );
+      const notes = events[j].pitches;
+      if (notes.length) {
+        const gain = 0.9 / Math.pow(notes.length, 0.28);
+        for (const p of notes)
+          sound(
+            p,
+            d + (m.n && !s.prep ? 0.065 : 0),
+            gain,
+            when,
+            s.chords ? 0.45 : 0.24,
+            true,
+          );
+      }
       timers.push(
         setTimeout(
           () => highlight(j, d),
@@ -437,10 +469,10 @@ export function setupMusic(s, m, db) {
       );
     }
     function highlight(j, d) {
-      let el = root.querySelectorAll(".abcjs-note,.abcjs-rest")[j],
-        key = document.querySelector(
-          '.content [data-note="' + events[j].n + '"]',
-        );
+      let el = root.querySelectorAll(".abcjs-note,.abcjs-rest")[j];
+      let keys = events[j].pitches
+        .map((p) => document.querySelector('.content [data-note="' + p + '"]'))
+        .filter(Boolean);
 
       if (el) {
         let box = el.getBoundingClientRect(),
@@ -457,7 +489,7 @@ export function setupMusic(s, m, db) {
         if (play.textContent !== t("pause"))
           timers.push(setTimeout(() => line.remove(), d * 1000));
       }
-      for (let x of [key, el])
+      for (let x of [...keys, el])
         if (x) {
           x.classList.add("playing");
           timers.push(setTimeout(() => x.classList.remove("playing"), d * 910));
@@ -500,7 +532,7 @@ const spell = (v, flat = false) =>
 const named = (v) => names[v % 12] + (Math.floor(v / 12) - 1);
 function sectionBounds(m, s) {
   let size = scores[m.n].length,
-    total = m.steps.length / 3;
+    total = Math.max(...m.steps.map((x) => x.part)) + 1;
   if (s === m.steps.at(-1)) return [0, size - 1];
   let custom = {
     4: [0, 6, 11, 16, size],
@@ -513,12 +545,12 @@ function sectionBounds(m, s) {
     13: [0, 15, 23, size],
     15: [0, 24, 56, size],
     16: [0, 16, 39, 55, size],
-    17: [0, 3, 5, 9],
+    17: [0, 8, 15, size],
     21: [0, 17, 33, 41, size],
     22: [0, 13, 19, size],
     23: [0, 9, size],
     27: [0, 4, 14, 23, 41, 59, size],
-    28: [0, 24, 61, 83, size],
+    28: [0, 22, 59, 81, size],
     29: [0, 4, 20, 45, 57, size],
     30: [0, 4, 20, 32, 45, 57, size],
     31: [0, 4, 14, 26, 38, 48, 58, 66, size],

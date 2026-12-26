@@ -1,6 +1,7 @@
 import en from "./locales/en";
 import hu from "./locales/hu";
 import * as content from "./locales/hu-content";
+import { chordText } from "./chords";
 
 let language = "en";
 const originals = new WeakMap();
@@ -66,11 +67,16 @@ export function localizeModules(modules) {
         step.region = [1, 2, 4].includes(m.n)
           ? content.labels.phrase + " " + (part + 1)
           : t("section", { number: part + 1 }) + " · " + section;
-        if (index % 3 === 0) {
+        if (index % 4 === 0) {
           const [name, text] = content.skills[part % content.skills.length];
           step.title = content.labels.prepare + " · " + name;
           step.text = text + " " + content.labels.warmup.replace("{key}", keyName(m.key));
-        } else if (index % 3 === 1) {
+        } else if (index % 4 === 1) {
+          step.title = step.chordSpec?.arp
+            ? content.labels.chordsArp
+            : content.labels.chords;
+          step.text = chordText(step.chordSpec, "hu");
+        } else if (index % 4 === 2) {
           step.title = content.labels.practice;
           step.text =
             content.custom[m.n]?.[part] ||

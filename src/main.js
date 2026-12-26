@@ -257,7 +257,7 @@ function home() {
           [m.title, m.key, keyName(m.key), m.desc].join(" ").toLowerCase().includes(q),
       );
       if (!ms.length || (filter >= 0 && filter !== l)) return;
-      html += `<section class="level"><div class="levelhead"><small>${t("level", { number: l + 1 })}</small><b>${levelName(l, name)}</b><span>${ms.filter(complete).length} / ${ms.length}</span></div><div class="rows">${ms.map((m) => `<div class="row ${path && m === next ? "next" : ""} ${complete(m) ? "complete" : ""}">${path ? '<div class="marker">' + (complete(m) ? icon("check") : "") + "</div>" : ""}<article><a href="${url(m)}">${tile(m)}<div class="info"><div><strong>${m.title}</strong>${path ? '<em class="' + m.type + '">' + typeName(m.type) + "</em>" : ""}</div><p>${m.n ? m.desc + " · " + keyName(m.key) : t("lessonsCount", { count: m.steps.length, minutes: m.steps.length * 4 })}</p>${done(m).length ? bar((done(m).length * 100) / m.steps.length) : ""}</div>${m.n ? "<small>" + t("sectionsCount", { count: m.steps.length / 3 }) + "</small>" : ""}</a>${mark(m)}<a class="go" aria-label="${t("open", { title: m.title })}" href="${url(m)}">${icon("chevron-right")}</a></article></div>`).join("")}</div></section>`;
+      html += `<section class="level"><div class="levelhead"><small>${t("level", { number: l + 1 })}</small><b>${levelName(l, name)}</b><span>${ms.filter(complete).length} / ${ms.length}</span></div><div class="rows">${ms.map((m) => `<div class="row ${path && m === next ? "next" : ""} ${complete(m) ? "complete" : ""}">${path ? '<div class="marker">' + (complete(m) ? icon("check") : "") + "</div>" : ""}<article><a href="${url(m)}">${tile(m)}<div class="info"><div><strong>${m.title}</strong>${path ? '<em class="' + m.type + '">' + typeName(m.type) + "</em>" : ""}</div><p>${m.n ? m.desc + " · " + keyName(m.key) : t("lessonsCount", { count: m.steps.length, minutes: m.steps.length * 4 })}</p>${done(m).length ? bar((done(m).length * 100) / m.steps.length) : ""}</div>${m.n ? "<small>" + t("sectionsCount", { count: m.steps.length / 4 }) + "</small>" : ""}</a>${mark(m)}<a class="go" aria-label="${t("open", { title: m.title })}" href="${url(m)}">${icon("chevron-right")}</a></article></div>`).join("")}</div></section>`;
     });
     $("#list").innerHTML =
       html ||
@@ -300,7 +300,7 @@ function lesson() {
   $("main").innerHTML =
     `<div class="wrap lesson"><a class="back" href="#${mode}">${icon("arrow-left")}${t(mode === "path" ? "path" : mode === "saved" ? "saved" : "pieces")}</a><div class="title">${tile(m)}<div><h2>${m.title} ${mark(m)}</h2><p>${m.n ? m.desc + " · " + keyName(m.key) + " · " : ""}${levelName(m.level, levels[m.level])}</p></div></div>
 <div class="study"><aside class="box outline"><h3>${t(m.n ? "pieceSections" : "lessons")} <small>${done(m).length} / ${m.steps.length}</small></h3>${bar((done(m).length * 100) / m.steps.length)}
-${m.steps.map((t, i) => `${m.n && i % 3 === 0 ? `<a class="section" href="${url(m, i)}">${t.part + 1}. ${t.section} ${icon("chevron-down")}</a>` : ""}${!m.n || t.part === s.part ? `<a class="step ${idx === i ? "selected" : ""}" href="${url(m, i)}"><span>${done(m).includes(i) ? icon("check") : m.n ? (i % 3) + 1 : i + 1}</span>${t.title}</a>` : ""}`).join("")}
+${m.steps.map((t, i) => `${m.n && i % 4 === 0 ? `<a class="section" href="${url(m, i)}">${t.part + 1}. ${t.section} ${icon("chevron-down")}</a>` : ""}${!m.n || t.part === s.part ? `<a class="step ${idx === i ? "selected" : ""}" href="${url(m, i)}"><span>${done(m).includes(i) ? icon("check") : m.n ? (i % 4) + 1 : i + 1}</span>${t.title}</a>` : ""}`).join("")}
 ${m.n ? '<button class="secondary" id="openScore">' + icon("book-open") + t("openScore") + "</button>" : ""}</aside>
 <section class="box content"><div class="eyebrow">${m.n ? t("section", { number: s.part + 1 }) + " · " + s.section : t("lesson", { number: idx + 1, total: m.steps.length })}</div><h2>${s.title}</h2>
 <div class="deps">${t("buildsOn")} ${idx ? '<a href="' + url(m, idx - 1) + '">' + (s.prep ? t("section", { number: s.part }) : t("previousStep")) + "</a>" : ""}${deps.map((id) => '<a href="' + url(byId(id)) + '">' + (complete(byId(id)) ? "✓ " : "") + byId(id).title + "</a>").join("") || (!idx ? t("noPrerequisites") : "")}</div>
@@ -328,7 +328,7 @@ ${s.notes && !s.score ? notation(s, m) : ""}${s.score ? reader(m, s) : ""}
     $("#openScore").onclick = () => {
       if (s.score) document.querySelector("#showAll").click();
       else {
-        fullScoreTarget = url(m, s.part * 3 + 1);
+        fullScoreTarget = url(m, s.part * 4 + 2);
         location.hash = fullScoreTarget;
       }
     };
