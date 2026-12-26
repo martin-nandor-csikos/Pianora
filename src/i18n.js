@@ -99,6 +99,8 @@ export function localizeModules(modules) {
       m.desc = content.scaleDescription;
       m.steps.forEach((step, index) => {
         [step.title, step.text] = content.scaleSteps[index];
+        if (index === 0 && content.scaleHints[m.key])
+          step.text = content.scaleHints[m.key] + " " + step.text;
         if (index === 2 && m.key.includes("melodic"))
           step.text += " " + content.labels.melodicDescent;
       });
