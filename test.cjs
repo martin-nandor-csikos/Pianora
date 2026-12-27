@@ -332,7 +332,7 @@ const base = require("node:url").pathToFileURL(
     await localized.selectOption("[data-language]", "hu");
     assert.equal(await localized.locator("html").getAttribute("lang"), "hu");
     assert.equal(await localized.locator("h1").innerText(), "Ismerkedés a zongorával");
-    assert.equal(await localized.locator("article").count(), 49);
+    assert.equal(await localized.locator("article").count(), 71);
     await localized.setViewportSize({ width: 320, height: 844 });
     const languageBox = await localized.locator("[data-language]").boundingBox();
     assert.ok(languageBox.x >= 0 && languageBox.x + languageBox.width <= 320);
@@ -380,7 +380,7 @@ const base = require("node:url").pathToFileURL(
     assert.equal(await localized.locator("#loop").isChecked(), true);
     await localized.locator("#hear").click();
     await localized.selectOption("[data-language]", "hu");
-    for (let n = 1; n <= 31; n++) {
+    for (let n = 1; n <= 46; n++) {
       await localized.goto(base + "#path/p" + n + "/1");
       assert.ok(await localized.locator(".instruction").innerText());
       assert.doesNotMatch(await localized.locator(".outline").innerText(), /undefined/);
@@ -491,7 +491,14 @@ const base = require("node:url").pathToFileURL(
     await p.goto(base);
     await p.waitForTimeout(300);
     console.log(errors);
+    assert.equal(await p.locator("article").count(), 71);
+    await p.selectOption("select[data-genre]", "jazz");
+    const jazzPathCount = await p.locator("article").count();
+    assert.ok(jazzPathCount > 15 && jazzPathCount < 45);
+    await p.selectOption("select[data-genre]", "classical");
     assert.equal(await p.locator("article").count(), 49);
+    await p.selectOption("select[data-genre]", "all");
+    assert.equal(await p.locator("article").count(), 71);
     for (const k of ["keys", "tempo", "guide"]) {
       await p.click(`.practice [data-tool="${k}"]`);
       await p.waitForSelector("dialog[open]");
@@ -507,7 +514,12 @@ const base = require("node:url").pathToFileURL(
     assert.match(p.url(), /intro\/1$/);
     await p.click("nav a:last-child");
     await p.waitForSelector(".search");
+    assert.equal(await p.locator("article").count(), 46);
+    await p.selectOption("select[data-genre]", "jazz");
+    assert.equal(await p.locator("article").count(), 15);
+    await p.selectOption("select[data-genre]", "classical");
     assert.equal(await p.locator("article").count(), 31);
+    await p.selectOption("select[data-genre]", "all");
     await p.fill(".search input", "clair");
     assert.equal(await p.locator("article").count(), 1);
     await p.click("article .mark");
@@ -689,7 +701,7 @@ const base = require("node:url").pathToFileURL(
     await p.click("#hear");
     await p.check("#sustain");
     let tally = 0;
-    for (let n = 1; n <= 31; n++) {
+    for (let n = 1; n <= 46; n++) {
       await open("p" + n + "/2");
       assert.match(await p.locator(".controls").innerText(), /Default [0-9]+/);
 

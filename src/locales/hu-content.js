@@ -5,8 +5,25 @@ export const modes = {
   minor: "moll",
   "harmonic minor": "harmonikus moll",
   "melodic minor": "melodikus moll",
+  blues: "blues",
+  Dorian: "dór",
 };
-export const composerNames = { Traditional: "Hagyományos", Anonymous: "Ismeretlen" };
+export const composerNames = {
+  Traditional: "Hagyományos",
+  Anonymous: "Ismeretlen",
+  "Ellington style": "Ellington-stílus",
+  "Jazz study": "Jazz-etűd",
+  "Gershwin style": "Gershwin-stílus",
+  "Kosma style": "Kosma-stílus",
+  "Dorham style": "Dorham-stílus",
+  "Howard style": "Howard-stílus",
+  "Strayhorn style": "Strayhorn-stílus",
+  "Jobim style": "Jobim-stílus",
+  "Desmond style": "Desmond-stílus",
+  "Carmichael style": "Carmichael-stílus",
+  "Garner style": "Garner-stílus",
+  "Davis / Evans style": "Davis / Evans-stílus",
+};
 export const labels = {
   phrase: "Frázis",
   prepare: "Előkészítés",
@@ -54,6 +71,21 @@ export const pieces = [
   ["20. noktürn", "Egyszerűsített gyakorlóváltozat", "Használd térképként a kottát. Hagyd el a belső akkordokat és díszítéseket. Csak a dallamot és ütemenként az első basszushangot játszd."],
   ["20. noktürn", "Op. posth. · Teljes hosszúságú gyakorlóváltozat", "A díszítések alatt tartsd egyenletesen a bal kezet. A záró futamokban először csak a kezdő és záró hangokat igazítsd a basszushoz."],
   ["Clair de lune", "Suite bergamasque · III", "Három hármas nyolcadcsoportot számolj. Csak a felső szólammal kezdj. Halkan add hozzá az alsó terceket, és a harmóniaváltásoknál válts pedált."],
+  ["When the Saints Go Marching In", "Jazz standard · Könnyű swing", "Érezd a laza swing lüktetést a C, F és G7 akkordokon. A 2. ütésen indítsd a felütést, a bal kéz basszusa maradjon könnyed."],
+  ["C Jam Blues", "Jazz-etűd · 12 ütemes C-blues", "Figyelj a tiszta swing ritmusra a 12 ütemes blues felett (C7, F7, G7). A bal kéz kéthangos keretakkordjai maradjanak nyugodtak és egyenletesek."],
+  ["The Entertainer", "Ragtime · Bevezető és főtéma", "Tartsd stabilan a bal kéz ragtime kíséretét, miközben a jobb kéz szinkópákat játszik. Ne siess — Joplin szerint a ragtime-ot nem szabad gyorsan játszani."],
+  ["Bag's Groove", "Jazz-etűd · 12 ütemes F-blues", "Használd az F-blues skálát jobb kézben az egyszerű F7, B♭7 és C7 bal kéz keretakkordok felett."],
+  ["Summertime", "Jazz ballada-etűd", "Játszd lassan, meleg kitartó pedállal. Hagyd, hogy a moll-pentaton dallam énekeljen a lágyan ringó A-moll és E7 akkordok felett."],
+  ["Autumn Leaves", "Jazz-etűd · ii–V–I akkordmenet", "Hallgasd meg, hogyan fűz össze négyütemenként egy dúr ii–V–I-et egy moll ii–V–i-vel. A swing dallam előtt tanuld meg a bal kéz szeptimakkordjait."],
+  ["Blue Bossa", "Bossa nova-etűd", "Egyenes nyolcadokat játssz (swing nélkül) biztos bossa nova basszussal, figyelve a fényes D♭-dúr modulációra a 9. ütemben."],
+  ["Fly Me to the Moon", "Jazz-etűd · Kvintkör", "Érezd a sima kvintkör-mozgást (Am7 → Dm7 → G7 → Cmaj7 → Fmaj7 → Bm7♭5 → E7) laza swing lüktetéssel."],
+  ["Take the \"A\" Train", "Swing-etűd · AABA", "Élvezd a fényes D7(♯11) színt a 3–4. ütemben és az F-dúr középrészt. A bal kéz swing kísérete maradjon könnyed."],
+  ["Maple Leaf Rag", "Ragtime · Teljes kotta", "Gyakorold lassan és pontosan a bal kéz stride ugrásait (mély oktávtól középső akkordig), mielőtt hozzáadod a szinkópás jobb kezet."],
+  ["The Girl from Ipanema", "Bossa nova-etűd · AABA", "Rögzítsd az egyenes nyolcados bossa nova ritmust, majd külön, lassan gyakorold a moduláló híd akkordjait."],
+  ["Take Five", "Jazz-etűd · 5/4-es ostinato", "Számolj EGY-kettő-három NÉGY-ötöt (3 + 2), hogy a bal kéz E♭m7–B♭m7 kísérete teljesen automatikussá váljon a dallam előtt."],
+  ["Georgia on My Mind", "Lelkes jazz ballada-etűd", "Játszd meleg rubatóval és gazdag pedállal, kiemelve a dallamhangokat a gördülő gospel-jazz akkordok felett."],
+  ["Misty", "Jazz ballada-etűd", "Formáld a frázisokat énekes módjára, lágyan előkészítve a gazdag E♭maj7 és A♭maj7 akkordokat tiszta pedálváltásokkal."],
+  ["So What", "Modális jazz-etűd · D-dór", "Hallgasd a kvartokra épülő 'So What' akkordok nyitott, hűvös hangzását a basszusmotívum válaszaként, majd told fel mindent félhanggal E♭-dórba."],
 ];
 export const sections = [
   null,
@@ -88,6 +120,21 @@ export const sections = [
   ["Nyitó akkordok", "Dallam és basszus", "Középső kontraszt", "Egyszerűsített visszatérés", "Záró dallam"],
   ["Nyitó akkordok", "Trillák és basszus", "Középső kontraszt", "Változó ritmusok", "A téma visszatérése", "Záró futamok"],
   ["Halk tercek", "Akkordok szólamainak kiemelése", "Rugalmas lüktetés", "Áramló arpeggiók", "Változó harmónia", "A csúcspont formálása", "A téma visszatérése", "Záró lecsengés"],
+  ["Swing felütés", "Teljes refrén"],
+  ["12 ütemes blues riff", "Blues kör és fordulat"],
+  ["Ragtime bevezető", "Szinkópás főtéma"],
+  ["F-blues alaplüktetés", "Fordulat és második kör"],
+  ["Lassú ballada-téma", "Harmóniai ív és lezárás"],
+  ["Dúr ii–V–I", "Moll ii–V–i híd", "Záró kadencia"],
+  ["C-moll bossa lüktetés", "D♭-dúr moduláció"],
+  ["Kvintkör", "Forduló híd", "Végső feloldás"],
+  ["Swing téma és D7♯11", "F-dúr híd", "Végső visszatérés"],
+  ["Nyitó stride", "Szinkópás második rész", "Trió és finálé"],
+  ["Bossa nova A-téma", "Moduláló híd I", "Moduláló híd II", "Végső visszatérés"],
+  ["5/4-es ostinato és téma", "Kontrasztos B-rész", "Visszatérés az 5/4-be"],
+  ["Meleg ballada-téma", "Gospel-jazz híd", "Záró visszatérés"],
+  ["Lágy ballada-nyitány", "Középső híd", "Gyengéd finálé"],
+  ["D-dór kérdés-felelet", "E♭-dór eltolás", "D-dór visszatérés"],
 ];
 export const scaleHints = {
   "C major": "A C-dúr csak fehér billentyűket használ — nincs benne kereszt vagy bé.",
@@ -106,6 +153,13 @@ export const scaleHints = {
   "D♭ major": "A D♭-dúrban öt bé van: B♭, E♭, A♭, D♭ és G♭ — mind az öt fekete billentyű, plusz a C és az F.",
   "C♯ harmonic minor": "A C♯ harmonikus mollban az F♯, C♯, G♯, D♯ mellett a 7. fok is emelt: B♯ (a fehér C billentyűn szól).",
   "C♯ melodic minor": "A C♯ melodikus moll felfelé emeli a 6. és 7. fokot is (A♯ és B♯, amely a C billentyűn szól), lefelé pedig visszatér a természetes mollhoz.",
+  "A♭ major": "Az A♭-dúrban négy bé van: B♭, E♭, A♭ és D♭.",
+  "E♭ major": "Az E♭-dúrban három bé van: B♭, E♭ és A♭.",
+  "E♭ minor": "A természetes E♭-mollban hat bé van: B♭, E♭, A♭, D♭, G♭ és C♭ (a fehér B billentyűn szól).",
+  "D minor": "A természetes D-mollban egy bé van: B♭.",
+  "C blues": "A C-blues skála hozzáadja az F és G közötti 'blue note' F♯ hangot (C–E♭–F–F♯–G–B♭–C) az azonnali blues/jazz hangzáshoz.",
+  "F blues": "Az F-blues skála hozzáadja a B♭ és C közötti 'blue note' B♮ hangot (F–A♭–B♭–B–C–E♭–F).",
+  "D Dorian": "A D-dór csak fehér billentyűket használ D-ről indulva (mint a D-moll emelt B♮ hanggal) — a modális jazz jellegzetes hangzása.",
 };
 export const custom = {
   1: [
@@ -276,6 +330,76 @@ export const custom = {
     "Az emelkedő alakzatokon fokozatosan növeld a melegséget és a hangerőt; a legfelső dallamhang maradjon a legtisztább, éles kísérőhangsúlyok nélkül.",
     "Hozd vissza pianissimóban a nyitó terceket, a korábbinál is könnyedebb arpeggiókísérettel.",
     "Gyakorold a záró D♭-dúr arpeggiókat és akkordokat tiszta pedálváltásokkal, és felengedés előtt hagyd teljesen elhalni az utolsó lecsengést.",
+  ],
+  32: [
+    "Várd ki az 1. ütést, majd a 2. ütésen tisztán indíts a C–E–F–G felütéssel. A bal kéz C és G7 akkordjai legyenek könnyedek és ruganyosak.",
+    "Figyeld az F-dúr emelkedést a 11–13. ütemben, mielőtt a G7-en át hazatérsz C-dúrba. Végig tarts derűs, egyenletes swing lüktetést.",
+  ],
+  33: [
+    "Először rögzítsd a laza bal kéz keretakkordokat (C7, F7, G7), majd add hozzá felül a kéthangos ritmikus riffet könnyed swing érzettel.",
+    "A második körben élvezd a blues-skála dallamfordulatait (E♭ és F♯ hangokkal) ugyanezen a 12 ütemes meneten, tisztán C7-en zárva.",
+  ],
+  34: [
+    "A pergő oktávbevezetőt egyenletesen, sietés nélkül játszd, tisztán érkezve az 5. ütem C-dúr főütésére.",
+    "Gyakorold először külön a bal kéz ragtime kíséretét, hogy sziklaszilárd maradjon, miközben a jobb kéz a híres szinkópákat játssza.",
+  ],
+  35: [
+    "Keresd meg először az F-blues hangjait (A♭, B♭, B♮, E♭), és párosítsd őket a bal kéz biztos F7 és B♭7 keretakkordjaival.",
+    "Vezesd át tisztán a C7 → B♭7 → F7 fordulatot gyorsítás nélkül, majd játszd magabiztosan a második kört.",
+  ],
+  36: [
+    "Játszd lassan, meleg kitartó pedállal. A jobb kéz A-moll dallama énekeljen simán a lágyan ringó A-moll és E7 kíséret felett.",
+    "Figyeld a meleg emelkedést a Dm és F akkordokra a második félben, mielőtt E7-en át puhán visszatérsz A-mollba.",
+  ],
+  37: [
+    "Gyakorold először külön a bal kéz négyütemes láncolatát (Am7 → D7 → Gmaj7 → Cmaj7 → F♯m7♭5 → B7 → Em7), hogy a ii–V–I szólamvezetés természetessé váljon.",
+    "A hídban figyelj a moll ii–V–i-re (F♯m7♭5 → B7 → Em7), és tartsd lazán, egyenletesen a swing lüktetést.",
+    "Kösd össze simán a záró frázisokat a végső E-moll feloldásba sietés nélkül.",
+  ],
+  38: [
+    "A nyolcadokat teljesen egyenesen játszd (swing nélkül!), és gyakorold külön a bal kéz bossa nova basszusritmusát, amíg magától nem lüktet.",
+    "Készítsd elő a fényes D♭-dúr hangnemváltást (E♭m7 → A♭7 → D♭maj7) a 9. ütemben, majd vezesd vissza a Dm7♭5 → G7 fordulattal C-mollba.",
+  ],
+  39: [
+    "Hallgasd a sima kvintkör-láncolatot (Am7 → Dm7 → G7 → Cmaj7 → Fmaj7 → Bm7♭5 → E7), és tartsd könnyedén a bal kéz swing kíséretét.",
+    "Formáld tisztán a híd frázisait a Dm7 → G7 → Cmaj7 felett, mindkét kezet a főütéseken összehangolva.",
+    "Hozd haza nyugodtan a kvintkört a záró Cmaj7 akkordon.",
+  ],
+  40: [
+    "Élvezd a fényes D7(♯11) akkordszínt (G♯-vel!) a 3–4. ütemben, majd oldódj fel simán Dm7 → G7-en át vissza C6-ra.",
+    "A hídban köszöntsd a meleg Fmaj7 váltást, mielőtt a D7 → Dm7 → G7 fordulat visszahoz C-dúrba.",
+    "Térj vissza a nyitó swing témához tiszta artikulációval, és zárd tisztán C6-on.",
+  ],
+  41: [
+    "Gyakorold lassan a híres A♭-dúr stride bal kezet — törekedj pontos basszus–akkord ugrásokra laza csuklóval a szinkópás jobb kéz előtt.",
+    "Külön kezekkel gyakorold a második rész gyors tizenhatodos szinkópáit, végig észben tartva a négy bét (B♭, E♭, A♭, D♭).",
+    "A D♭-dúr trióban és a fináléban tarts egyenletes, nyugodt ragtime tempót, hogy az oktávugrások tiszták és magabiztosak maradjanak.",
+  ],
+  42: [
+    "Teljesen egyenes nyolcadokat játssz lágy bossa nova ringással az Fmaj7 → G7 → Gm7 → C7 felett. A bal kéz basszusa maradjon sima.",
+    "A híd első felét (G♭maj7 → B7 → F♯m7 → D7) nagyon lassan vedd — fogd össze először minden új hangnem akkordját játék előtt.",
+    "Kövesd tisztán a lefelé haladó láncot (Gm7 → E♭7 → Am7 → D7 → Gm7 → C7) vissza F-dúr felé.",
+    "Hozd vissza lágyan az Fmaj7 bossa nova témát, és pihenj meg finoman a záró Fmaj7 akkordon.",
+  ],
+  43: [
+    "Számolj hangosan EGY-kettő-három NÉGY-ötöt (3 + 2), miközben ismétled a bal kéz E♭m7–B♭m7 kíséretét, amíg az 5/4-es ütem természetessé nem válik.",
+    "A kontrasztos B-részben tartsd meg ugyanazt a 3 + 2 lüktetést, miközben a harmónia B, A♭m7 és B♭m7 akkordokon halad át.",
+    "Térj vissza simán az E♭m7–B♭m7 ostinatóhoz, és zárd tisztán a végső E♭m7 akkordon.",
+  ],
+  44: [
+    "Játszd lassan, meleg pedállal és éneklő frázisolással, figyelve az A7 lelkes átmenetére Dm7 és B♭7 felé.",
+    "A hídban engedd finoman felduzzadni a Dm7 → Gm7 → C7 frázisokat, mielőtt visszahúzódsz a visszatérő témába.",
+    "Halkítsd el lágyan a záró frázist, és hagyd kicsengeni a végső Fmaj7 akkordot.",
+  ],
+  45: [
+    "Formáld a nyitó E♭maj7 → B♭m7 → E♭7 → A♭maj7 ballada-dallamot nyugodt rubatóval és tiszta pedálváltásokkal minden akkordnál.",
+    "A hídban egyensúlyozd ki az éneklő dallamot a gazdag B♭m7 → E♭7 → A♭maj7 és Cm7 → Fm7 → B♭7 harmóniák felett.",
+    "Hozd vissza gyengéden a nyitó témát, és felengedés előtt hagyd teljesen elhalni a záró E♭maj7 akkordot.",
+  ],
+  46: [
+    "Játszd határozottan a mély D-dór motívumot, majd válaszolj tiszta, kiegyensúlyozott kvartalapú 'So What' akkordokkal (Dm11 → Dm7).",
+    "Told fel pontosan ugyanezeket a kézformákat egy félhanggal E♭-dórba (E♭m11 → E♭m7), megtartva a hűvös, nyugodt lüktetést.",
+    "Lépj vissza tisztán egy félhanggal D-dórba, és fejezd be nyugodtan a végső D-moll akkordon.",
   ],
 };
 export const foundation = {

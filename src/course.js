@@ -22,6 +22,13 @@ export const scales = {
   "D♭ major": "_D _E F _G _A _B c _d",
   "C♯ harmonic minor": "^C ^D E ^F ^G A ^B ^c",
   "C♯ melodic minor": "^C ^D E ^F ^G ^A ^B ^c",
+  "A♭ major": "_A _B c _d _e f g _a",
+  "E♭ major": "_E F G _A _B c d _e",
+  "E♭ minor": "_E F _G _A _B _c _d _e",
+  "D minor": "D E F G A _B c d",
+  "C blues": "C _E F ^F G _B c",
+  "F blues": "F _A _B B c _e f",
+  "D Dorian": "D E F G A B c d",
 };
 const data = [
   [
@@ -292,6 +299,126 @@ const data = [
     "Count three groups of three eighth notes. Start with the top voice only. Add the lower thirds softly and change pedal as the harmony shifts.",
     "z2 _a4 f3 | f _e f _e6",
   ],
+  [
+    112,
+    "When the Saints Go Marching In",
+    "Traditional",
+    "C major",
+    "Jazz standard · Easy swing",
+    "Feel a relaxed swing pulse on the C, F, and G7 chords. Start on beat 2 for the pickup phrase and keep the left-hand bass light.",
+  ],
+  [
+    116,
+    "C Jam Blues",
+    "Ellington style",
+    "C major",
+    "Jazz study · 12-bar C blues",
+    "Focus on crisp swing timing over the 12-bar blues (C7, F7, G7). Keep the left-hand two-note shell voicings steady and relaxed.",
+  ],
+  [
+    76,
+    "The Entertainer",
+    "Scott Joplin",
+    "C major",
+    "Ragtime · Intro & main theme",
+    "Keep a steady boom-chick left hand while the right hand plays syncopated ties across the beat. Do not rush—Joplin marked ragtime not fast.",
+  ],
+  [
+    112,
+    "Bag's Groove",
+    "Jazz study",
+    "F major",
+    "Jazz study · 12-bar F blues",
+    "Use the F blues scale in the right hand against simple left-hand F7, B♭7, and C7 shell voicings.",
+  ],
+  [
+    76,
+    "Summertime",
+    "Gershwin style",
+    "A minor",
+    "Jazz ballad study",
+    "Play slowly with warm sustain pedal. Let the simple minor-pentatonic melody sing over the gently rocking A minor and E7 chords.",
+  ],
+  [
+    120,
+    "Autumn Leaves",
+    "Kosma style",
+    "G major",
+    "Jazz study · ii–V–I progression",
+    "Listen to how every four bars chains a major ii–V–I into a minor ii–V–i. Learn the left-hand 7th chords before adding the swinging melody.",
+  ],
+  [
+    124,
+    "Blue Bossa",
+    "Dorham style",
+    "C minor",
+    "Bossa nova study",
+    "Play straight eighth notes (no swing) with a steady bossa nova bass groove, watching the bright modulation to D♭ major in bar 9.",
+  ],
+  [
+    118,
+    "Fly Me to the Moon",
+    "Howard style",
+    "A minor",
+    "Jazz study · Circle of fifths",
+    "Feel the smooth circle-of-fifths motion (Am7 → Dm7 → G7 → Cmaj7 → Fmaj7 → Bm7♭5 → E7) with a relaxed swing feel.",
+  ],
+  [
+    136,
+    "Take the \"A\" Train",
+    "Strayhorn style",
+    "C major",
+    "Swing study · AABA",
+    "Enjoy the bright D7(♯11) color in bars 3–4 and the modulation to F major in the bridge. Keep the left-hand swing comping light.",
+  ],
+  [
+    88,
+    "Maple Leaf Rag",
+    "Scott Joplin",
+    "A♭ major",
+    "Ragtime · Full score",
+    "Practice the left-hand stride jumps (bass octave to mid-register chord) slowly and accurately before adding the syncopated right-hand chords.",
+  ],
+  [
+    120,
+    "The Girl from Ipanema",
+    "Jobim style",
+    "F major",
+    "Bossa nova study · AABA",
+    "Lock in the syncopated bossa nova groove on straight eighths, then isolate the modulating bridge chords slowly before connecting.",
+  ],
+  [
+    152,
+    "Take Five",
+    "Desmond style",
+    "E♭ minor",
+    "Jazz study · 5/4 vamp",
+    "Count ONE-two-three FOUR-five (3 + 2) so the left-hand E♭m7–B♭m7 vamp feels hypnotic and automatic before adding the melody.",
+  ],
+  [
+    72,
+    "Georgia on My Mind",
+    "Carmichael style",
+    "F major",
+    "Soulful jazz ballad study",
+    "Play with warm rubato and rich sustain pedal, letting the top melody notes sing clearly above the rolling gospel-jazz chords.",
+  ],
+  [
+    68,
+    "Misty",
+    "Garner style",
+    "E♭ major",
+    "Jazz ballad study",
+    "Shape each phrase like a vocalist, preparing the lush E♭maj7 and A♭maj7 spread chords softly with clean pedal changes.",
+  ],
+  [
+    124,
+    "So What",
+    "Davis / Evans style",
+    "D minor",
+    "Modal jazz study · D Dorian",
+    "Listen to the cool, open sound of fourth-based 'So What' voicings answering the bass motif, then shift everything up one half-step to E♭ Dorian.",
+  ],
 ];
 export const modules = [];
 function add(id, title, level, type, desc, deps = [], extra = {}) {
@@ -344,6 +471,21 @@ const pieceLevel = {
   29: 3, // Chopin: Nocturne No. 20 (Simplified study)
   30: 4, // Chopin: Nocturne No. 20, Op. posth. (RCM 9 / ABRSM 8)
   31: 4, // Debussy: Clair de lune (RCM 10 / ABRSM 8)
+  32: 0, // When the Saints Go Marching In (Easy swing)
+  33: 0, // C Jam Blues (12-bar C blues study)
+  34: 1, // Scott Joplin: The Entertainer (Intro & main theme)
+  35: 1, // Bag's Groove (12-bar F blues study)
+  36: 1, // Summertime (A minor jazz ballad study)
+  37: 2, // Autumn Leaves (ii-V-I study)
+  38: 2, // Blue Bossa (Bossa nova study)
+  39: 2, // Fly Me to the Moon (Circle of fifths study)
+  40: 2, // Take the "A" Train (Swing study)
+  41: 3, // Scott Joplin: Maple Leaf Rag (Full score)
+  42: 3, // The Girl from Ipanema (Bossa nova study)
+  43: 3, // Take Five (5/4 vamp study)
+  44: 3, // Georgia on My Mind (Soulful ballad study)
+  45: 4, // Misty (Jazz ballad study)
+  46: 4, // So What (Modal jazz study)
 };
 const added = {};
 data.forEach(([tempo, title, composer, key, detail, tip, notes], i) => {
@@ -384,8 +526,21 @@ data.forEach(([tempo, title, composer, key, detail, tip, notes], i) => {
   }
   if (n === 27) deps.push("p12");
   if (n === 31) deps.push("p16");
+  if (n === 33) {
+    scale("C blues");
+    deps.push(added["C blues"]);
+  }
+  if (n === 35) {
+    scale("F blues");
+    deps.push(added["F blues"]);
+  }
+  if (n === 46) {
+    scale("D Dorian");
+    deps.push(added["D Dorian"]);
+  }
   add("p" + n, title, l, "Piece", composer + " · " + detail, deps, {
     n,
+    genre: n >= 32 ? "jazz" : "classical",
     tempo,
     beatSize: [4, 10, 14, 15, 17, 28, 31].includes(n) ? 1.5 : 1,
     key,

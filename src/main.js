@@ -112,6 +112,7 @@ systemTheme.addEventListener("change", () => {
 });
 applyTheme();
 let filter = -1,
+  genreFilter = "all",
   q = "",
   mode = "path",
   active,
@@ -236,7 +237,7 @@ function home() {
     percent = Math.round((passed * 100) / (total || 1));
   $("main").innerHTML =
     `<div class="wrap home">${path ? `<section class="hero"><div class="eyebrow"><b></b>${t(last || passed ? "continueLearning" : "startHere")}</div><h1>${next.title}</h1><p>${next.desc}</p><a class="primary" href="${url(next, db.cursor?.[next.id] ?? resume(next))}">${t(done(next).length || last === next ? "continue" : "startLearning")} ${icon("arrow-right")}</a></section>` : `<h1>${t(saved ? "saved" : "pieces")}</h1><p>${t(saved ? "savedDescription" : "piecesDescription")}</p>`}
-<div class="columns"><div><div class="heading">${path ? "<h2>" + t("path") + "</h2>" : '<label class="search">' + icon("search") + '<input placeholder="' + t("searchPlaceholder") + '" aria-label="' + t("search") + '" /></label>'}<label class="select"><select aria-label="${t("difficulty")}"><option value="-1">${t("allLevels")}</option>${levels.map((x, i) => '<option value="' + i + '">' + levelName(i, x) + "</option>").join("")}</select>${icon("chevron-down")}</label></div><div id="list"></div></div>
+<div class="columns"><div><div class="heading">${path ? "<h2>" + t("path") + "</h2>" : '<label class="search">' + icon("search") + '<input placeholder="' + t("searchPlaceholder") + '" aria-label="' + t("search") + '" /></label>'}<label class="select"><select data-genre aria-label="${t("allStyles")}"><option value="all">${t("allStyles")}</option><option value="classical">${t("classical")}</option><option value="jazz">${t("jazz")}</option></select>${icon("chevron-down")}</label><label class="select"><select data-level aria-label="${t("difficulty")}"><option value="-1">${t("allLevels")}</option>${levels.map((x, i) => '<option value="' + i + '">' + levelName(i, x) + "</option>").join("")}</select>${icon("chevron-down")}</label></div><div id="list"></div></div>
 <aside><section class="box progress"><h3>${t("progress")}</h3><div class="stats"><div class="ring" style="--pct:${percent}%"><b>${percent}%</b></div><div><strong>${finished} <small>${t("of", { count: pool.length })}</small></strong><p>${t(mode === "pieces" ? "piecesCompleted" : "modulesCompleted")}</p></div></div><div class="metric">${icon("check")}${t("lessonsCompleted")} <b>${passed}</b></div><div class="metric">${icon("music")}${t("piecesLearned")} <b>${pool.filter((m) => m.n && complete(m)).length}</b></div></section>
 <section class="box practice"><h3>${t("practiceTools")}</h3>${[
       ["keys", "keyboard-music", t("virtualPiano")],
@@ -250,14 +251,28 @@ function home() {
       .join("")}</section></aside></div></div>`;
   function list() {
     let html = "";
+    const neededScales =
+      genreFilter === "all"
+        ? null
+        : new Set(
+            modules
+              .filter((m) => m.n && m.genre === genreFilter)
+              .flatMap((m) => m.deps),
+          );
     levels.forEach((name, l) => {
       let ms = pool.filter(
         (m) =>
           m.level === l &&
-          [m.title, m.key, keyName(m.key), m.desc].join(" ").toLowerCase().includes(q),
+          (genreFilter === "all" ||
+            (m.n
+              ? m.genre === genreFilter
+              : m.type === "Scale"
+                ? neededScales.has(m.id)
+                : true)) &&
+          [m.title, m.key, keyName(m.key), m.desc, m.genre].join(" ").toLowerCase().includes(q),
       );
       if (!ms.length || (filter >= 0 && filter !== l)) return;
-      html += `<section class="level"><div class="levelhead"><small>${t("level", { number: l + 1 })}</small><b>${levelName(l, name)}</b><span>${ms.filter(complete).length} / ${ms.length}</span></div><div class="rows">${ms.map((m) => `<div class="row ${path && m === next ? "next" : ""} ${complete(m) ? "complete" : ""}">${path ? '<div class="marker">' + (complete(m) ? icon("check") : "") + "</div>" : ""}<article><a href="${url(m)}">${tile(m)}<div class="info"><div><strong>${m.title}</strong>${path ? '<em class="' + m.type + '">' + typeName(m.type) + "</em>" : ""}</div><p>${m.n ? m.desc + " · " + keyName(m.key) : t("lessonsCount", { count: m.steps.length, minutes: m.steps.length * 4 })}</p>${done(m).length ? bar((done(m).length * 100) / m.steps.length) : ""}</div>${m.n ? "<small>" + t("sectionsCount", { count: m.steps.length / 4 }) + "</small>" : ""}</a>${mark(m)}<a class="go" aria-label="${t("open", { title: m.title })}" href="${url(m)}">${icon("chevron-right")}</a></article></div>`).join("")}</div></section>`;
+      html += `<section class="level"><div class="levelhead"><small>${t("level", { number: l + 1 })}</small><b>${levelName(l, name)}</b><span>${ms.filter(complete).length} / ${ms.length}</span></div><div class="rows">${ms.map((m) => `<div class="row ${path && m === next ? "next" : ""} ${complete(m) ? "complete" : ""}">${path ? '<div class="marker">' + (complete(m) ? icon("check") : "") + "</div>" : ""}<article><a href="${url(m)}">${tile(m)}<div class="info"><div><strong>${m.title}</strong>${path ? '<em class="' + m.type + '">' + typeName(m.type) + "</em>" : ""}${m.genre === "jazz" ? '<em class="Jazz">' + t("jazz") + "</em>" : ""}</div><p>${m.n ? m.desc + " · " + keyName(m.key) : t("lessonsCount", { count: m.steps.length, minutes: m.steps.length * 4 })}</p>${done(m).length ? bar((done(m).length * 100) / m.steps.length) : ""}</div>${m.n ? "<small>" + t("sectionsCount", { count: m.steps.length / 4 }) + "</small>" : ""}</a>${mark(m)}<a class="go" aria-label="${t("open", { title: m.title })}" href="${url(m)}">${icon("chevron-right")}</a></article></div>`).join("")}</div></section>`;
     });
     $("#list").innerHTML =
       html ||
@@ -268,9 +283,14 @@ function home() {
         "</p>";
     paint();
   }
-  $("main select").value = filter;
-  $("main select").onchange = (e) => {
+  $("main select[data-level]").value = filter;
+  $("main select[data-level]").onchange = (e) => {
     filter = +e.target.value;
+    list();
+  };
+  $("main select[data-genre]").value = genreFilter;
+  $("main select[data-genre]").onchange = (e) => {
+    genreFilter = e.target.value;
     list();
   };
   if ($("input")) {

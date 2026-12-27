@@ -69,6 +69,21 @@ const parts = [
     "Theme return",
     "Final resonance",
   ],
+  ["Swing pickup", "Full chorus"],
+  ["12-bar blues riff", "Blues chorus & turnaround"],
+  ["Ragtime intro", "Syncopated main theme"],
+  ["F blues groove", "Turnaround & second chorus"],
+  ["Slow ballad theme", "Harmonic swell & close"],
+  ["Major ii–V–I", "Minor ii–V–i bridge", "Closing cadence"],
+  ["C minor bossa groove", "D♭ major modulation"],
+  ["Circle of fifths", "Turnaround bridge", "Final resolution"],
+  ["Swing theme & D7♯11", "F major bridge", "Final return"],
+  ["Opening stride", "Syncopated second strain", "Trio & finale"],
+  ["Bossa nova A theme", "Modulating bridge I", "Modulating bridge II", "Final return"],
+  ["5/4 vamp & theme", "Contrasting B section", "Return to 5/4"],
+  ["Warm ballad theme", "Gospel-jazz bridge", "Closing return"],
+  ["Lush ballad opening", "Middle bridge", "Tender finale"],
+  ["D Dorian call & response", "E♭ Dorian shift", "D Dorian return"],
 ];
 const scaleHints = {
   "C major": "C major uses only white keys—no sharps or flats.",
@@ -87,6 +102,13 @@ const scaleHints = {
   "D♭ major": "D♭ major has five flats: B♭, E♭, A♭, D♭, and G♭—all five black keys plus C and F.",
   "C♯ harmonic minor": "C♯ harmonic minor has F♯, C♯, G♯, D♯, plus a raised 7th: B♯ (played on the white C key).",
   "C♯ melodic minor": "C♯ melodic minor raises both the 6th and 7th going up (A♯ and B♯, played on C) and returns to natural minor coming down.",
+  "A♭ major": "A♭ major has four flats: B♭, E♭, A♭, and D♭.",
+  "E♭ major": "E♭ major has three flats: B♭, E♭, and A♭.",
+  "E♭ minor": "E♭ natural minor has six flats: B♭, E♭, A♭, D♭, G♭, and C♭ (played on the white B key).",
+  "D minor": "D natural minor has one flat: B♭.",
+  "C blues": "The C blues scale adds the 'blue note' F♯ between F and G (C–E♭–F–F♯–G–B♭–C) for an instant blues/jazz sound.",
+  "F blues": "The F blues scale adds the 'blue note' B♮ between B♭ and C (F–A♭–B♭–B–C–E♭–F).",
+  "D Dorian": "D Dorian uses only white keys starting on D (like D minor with a raised B♮)—the signature sound of modal jazz.",
 };
 const custom = {
   1: [
@@ -258,6 +280,76 @@ const custom = {
     "Welcome the opening thirds back pianissimo, keeping the arpeggiated accompaniment lighter than before.",
     "Practice the final D♭ major arpeggios and chords with clean pedal changes, letting the last resonance fade completely before lifting your hands.",
   ],
+  32: [
+    "Wait for beat 1, then enter cleanly on beat 2 with C–E–F–G. Keep the left-hand C and G7 chords light and bouncy.",
+    "Watch the F major lift in bars 11–13 before returning home to C major via G7. Keep a cheerful, steady swing pulse throughout.",
+  ],
+  33: [
+    "Lock in the relaxed left-hand shell voicings (C7, F7, G7) first, then add the simple two-note rhythmic riff on top with a light swing feel.",
+    "In the second chorus, enjoy the blues-scale phrases (including E♭ and F♯) over the same 12-bar progression, ending cleanly on C7.",
+  ],
+  34: [
+    "Play the crisp octave intro evenly without rushing, landing cleanly on the C major downbeat of bar 5.",
+    "Practice the left-hand boom-chick stride alone first so it stays rock-steady while the right hand plays the famous syncopated ties.",
+  ],
+  35: [
+    "Find the F blues notes (A♭, B♭, B♮, E♭) first, and pair them with steady left-hand F7 and B♭7 shell voicings.",
+    "Navigate the C7 → B♭7 → F7 turnaround cleanly without speeding up, then play the second chorus with confident phrasing.",
+  ],
+  36: [
+    "Play slowly with warm sustain pedal. Let the right-hand A minor melody sing smoothly over the gently rocking A minor and E7 accompaniment.",
+    "Notice the warm lift onto Dm and F in the second half before resolving softly through E7 back to A minor.",
+  ],
+  37: [
+    "Practice the left-hand four-bar cycle (Am7 → D7 → Gmaj7 → Cmaj7 → F♯m7♭5 → B7 → Em7) alone first so the ii–V–I voice-leading feels natural.",
+    "In the bridge, focus on the minor ii–V–i (F♯m7♭5 → B7 → Em7) and keep the swing pulse relaxed and steady.",
+    "Connect the closing phrases smoothly into the final E minor resolution without rushing the turnaround.",
+  ],
+  38: [
+    "Keep eighth notes completely straight (no swing!) and practice the left-hand bossa nova bass rhythm alone until it grooves automatically.",
+    "Prepare the bright key shift to D♭ major (E♭m7 → A♭7 → D♭maj7) in bar 9, then smoothly guide the Dm7♭5 → G7 turnaround back to C minor.",
+  ],
+  39: [
+    "Listen to the smooth circle-of-fifths cascade (Am7 → Dm7 → G7 → Cmaj7 → Fmaj7 → Bm7♭5 → E7) and keep the left-hand swing comping light.",
+    "Shape the bridge phrases cleanly over Dm7 → G7 → Cmaj7, keeping both hands aligned on the main beats.",
+    "Bring the circle of fifths home cleanly on the final Cmaj7 chord.",
+  ],
+  40: [
+    "Enjoy the bright D7(♯11) chord color (with G♯!) in bars 3–4, then resolve smoothly through Dm7 → G7 back to C6.",
+    "In the bridge, welcome the warm shift to Fmaj7 before the D7 → Dm7 → G7 turnaround brings you back to C major.",
+    "Return to the opening swing theme with crisp articulation and end cleanly on C6.",
+  ],
+  41: [
+    "Practice the famous A♭ major stride left hand slowly—aim for accurate bass-to-chord jumps with a relaxed wrist before adding the syncopated right hand.",
+    "Isolate the second strain's rapid 16th-note syncopations hands separately, keeping all four flats (B♭, E♭, A♭, D♭) under your fingers.",
+    "In the D♭ major trio and finale, keep a steady, unhurried ragtime pulse so the octave leaps stay clean and triumphant.",
+  ],
+  42: [
+    "Play completely straight eighths with a gentle bossa nova sway over Fmaj7 → G7 → Gm7 → C7. Keep the left-hand bass smooth.",
+    "Take the first half of the bridge (G♭maj7 → B7 → F♯m7 → D7) very slowly—block each new key's chord shape before playing.",
+    "Follow the descending chain (Gm7 → E♭7 → Am7 → D7 → Gm7 → C7) cleanly back toward F major.",
+    "Welcome the Fmaj7 bossa nova theme back softly and settle gently onto the final Fmaj7 chord.",
+  ],
+  43: [
+    "Count ONE-two-three FOUR-five (3 + 2) out loud while looping the left-hand E♭m7–B♭m7 vamp until the 5/4 meter feels effortless.",
+    "In the contrasting B section, keep the same 3 + 2 pulse steady while the harmony shifts through C♭ (B), A♭m7, and B♭m7.",
+    "Return smoothly to the E♭m7–B♭m7 vamp and end cleanly on the final E♭m7 chord.",
+  ],
+  44: [
+    "Play slowly with warm pedal and vocal phrasing, listening to the soulful color of A7 moving into Dm7 and B♭7.",
+    "In the bridge, let the Dm7 → Gm7 → C7 phrases swell gently before pulling back into the returning theme.",
+    "Taper the closing phrase softly and let the final Fmaj7 chord ring.",
+  ],
+  45: [
+    "Shape the opening E♭maj7 → B♭m7 → E♭7 → A♭maj7 ballad line with unhurried rubato and clean pedal changes on every chord.",
+    "In the bridge, balance the singing melody clearly above the lush B♭m7 → E♭7 → A♭maj7 and Cm7 → Fm7 → B♭7 harmonies.",
+    "Bring the opening theme back tenderly, letting the final E♭maj7 chord fade before lifting.",
+  ],
+  46: [
+    "Play the bass-register D Dorian motif clearly, then answer with crisp, balanced fourth-based 'So What' chords (Dm11 → Dm7).",
+    "Shift the exact same hand shapes up one half-step into E♭ Dorian (E♭m11 → E♭m7), keeping the cool, relaxed groove steady.",
+    "Drop cleanly back down a half-step to D Dorian and finish poised on the final D minor chord.",
+  ],
 };
 const skills = [
   [
@@ -355,7 +447,7 @@ export function steps(m) {
     ];
   let a = scales[m.key].split(" "),
     seq = a.join(" "),
-    tri = [0, 2, 4, 7, 4, 2, 0].map((i) => a[i]).join(" ");
+    tri = [0, 2, 4, a.length - 1, 4, 2, 0].map((i) => a[i]).join(" ");
   if (!m.n) {
     let f =
       {
@@ -365,6 +457,11 @@ export function steps(m) {
         "C♯ melodic minor": "23123412",
         "F♯ minor": "34123123",
         "D♭ major": "23123412",
+        "A♭ major": "34123123",
+        "E♭ major": "31234123",
+        "E♭ minor": "31234123",
+        "C blues": "1234123",
+        "F blues": "1234123",
       }[m.key] || "12312345";
     return [
       lesson(

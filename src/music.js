@@ -554,6 +554,15 @@ function sectionBounds(m, s) {
     29: [0, 4, 20, 45, 57, size],
     30: [0, 4, 20, 32, 45, 57, size],
     31: [0, 4, 14, 26, 38, 48, 58, 66, size],
+    34: [0, 5, size],
+    37: [0, 16, 24, size],
+    39: [0, 16, 24, size],
+    40: [0, 16, 24, size],
+    42: [0, 16, 24, 32, size],
+    43: [0, 8, 16, size],
+    44: [0, 16, 24, size],
+    45: [0, 16, 24, size],
+    46: [0, 16, 24, size],
   };
   let breaks =
     custom[m.n] ||
@@ -654,7 +663,16 @@ function normalizeHand(events, len, n, hand) {
 function setupReader(m, s, db) {
   const $ = (sel) => document.querySelector(".reader " + sel);
   const len = length(m.n),
-    flat = ["F major", "G minor", "C minor", "D♭ major"].includes(m.key);
+    flat = [
+      "F major",
+      "G minor",
+      "C minor",
+      "D♭ major",
+      "A♭ major",
+      "E♭ major",
+      "E♭ minor",
+      "D minor",
+    ].includes(m.key);
   let bars = scores[m.n].map((b) =>
     b.map((h, i) => normalizeHand(h, len, m.n, i)),
   );
@@ -909,7 +927,8 @@ function setupReader(m, s, db) {
     $(".hint").textContent +=
       t("trillHint");
   const pedaled = [
-    4, 12, 14, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    4, 12, 14, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 36,
+    44, 45,
   ].includes(m.n);
   const nocturne = [29, 30].includes(m.n);
   const short = [7, 10, 11, 15].includes(m.n);

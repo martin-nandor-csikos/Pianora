@@ -20,6 +20,9 @@ const meter = {
   25: "3/4",
   28: "3/8",
   31: "9/8",
+  34: "2/4",
+  41: "2/4",
+  43: "5/4",
 };
 export function time(n) {
   return meter[n] || "4/4";
@@ -28,5 +31,7 @@ export function length(n) {
   let [a, b] = time(n).split("/");
   return (a * 48) / b;
 }
-export const arrangements = [1, 2, 4, 17, 29];
+export const arrangements = [
+  1, 2, 4, 17, 29, 32, 33, 35, 36, 37, 38, 39, 40, 42, 43, 44, 45, 46,
+];
 export default scores;

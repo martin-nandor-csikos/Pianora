@@ -418,6 +418,10 @@ article a:first-child {
   background: #fcf0dc;
   color: #966121;
 }
+.Jazz {
+  background: #e6eefb;
+  color: #2b548f;
+}
 .info > div {
   gap: 11px;
   flex-wrap: wrap;
