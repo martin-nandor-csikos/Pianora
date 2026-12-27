@@ -456,6 +456,13 @@ const base = require("node:url").pathToFileURL(
     assert.ok(await fullPiece.locator("#staff .abcjs-note.abcjs-v1").count());
     await fullPiece.selectOption("[data-language]", "hu");
     assert.equal(await fullPiece.locator("#version option").nth(1).innerText(), "Zongorakíséret");
+    // Verify expression symbols (dynamics, articulations, tempo, slurs) render on jazz & classical pieces
+    await fullPiece.goto(base + "#path/p43/2");
+    await fullPiece.selectOption("#version", "accomp");
+    assert.ok(await fullPiece.locator("#staff .abcjs-tempo").count());
+    assert.ok(await fullPiece.locator("#staff .abcjs-decoration").count());
+    await fullPiece.goto(base + "#path/p3/2");
+    assert.ok(await fullPiece.locator("#staff .abcjs-slur").count());
     await fullPiece.close();
 
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });

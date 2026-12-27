@@ -3,6 +3,12 @@ import abc from "abcjs";
 import sources from "./sources.json";
 import scores, { time, length, arrangements } from "./repertoire";
 import { jazzAccompaniment } from "./jazz-accomp";
+import {
+  pieceExpression,
+  dynamicLevel,
+  eventMarks,
+  barSlurs,
+} from "./expression";
 import { sourceInfo, t } from "./i18n";
 
 import {
@@ -768,9 +774,22 @@ function setupReader(m, s, db) {
         .replace("♯", "#")
         .replace(" major", "")
         .replace(" minor", "m");
+      const expr = pieceExpression(m.n);
+      const qUnit = m.beatSize === 1.5 ? "3/8" : "1/4";
+      const tempoHeader =
+        j === 0 && expr.tempo
+          ? `Q:"${expr.tempo}" ${qUnit}=${m.tempo}\n`
+          : "";
       let abcText =
-        "X:1\n%%score { R | L }\nM:" + time(m.n) + "\nL:1/16\nK:" + key + "\n";
+        "X:1\n%%score { R | L }\nM:" +
+        time(m.n) +
+        "\nL:1/16\n" +
+        tempoHeader +
+        "K:" +
+        key +
+        "\n";
       let lists = [];
+      const isAccomp = version?.value === "accomp";
       for (let h = 0; h < 2; h++) {
         let events = group.flatMap((b) => b[h]);
         lists.push(events.filter((e) => e.p.length));
@@ -782,7 +801,9 @@ function setupReader(m, s, db) {
               ? "treble"
               : "bass";
         let voice = group
-          .map((b) => {
+          .map((b, k) => {
+            const barIdx = j + k;
+            const slurs = barSlurs(m.n, h, b[h], isAccomp);
             let active = {};
             return b[h]
               .map((e, i) => {
@@ -817,6 +838,23 @@ function setupReader(m, s, db) {
                       : Number.isInteger(d)
                         ? d
                         : Math.round(d * 6) + "/6";
+                const marks = eventMarks(
+                  m.n,
+                  h,
+                  barIdx,
+                  bars.length,
+                  e,
+                  i,
+                  b[h],
+                  isAccomp,
+                );
+                const deco =
+                  (marks.dyn ? "!" + marks.dyn + "!" : "") +
+                  (marks.fermata ? "!fermata!" : "") +
+                  (marks.accent ? "!>!" : "") +
+                  (marks.staccato ? "." : "");
+                const openSlur = slurs.opens.has(i) ? "(" : "";
+                const closeSlur = slurs.closes.has(i) ? ")" : "";
                 return (
                   (e.run
                     ? i === 1
@@ -827,8 +865,11 @@ function setupReader(m, s, db) {
                       : !trip && e.tick % 12 === 0
                         ? " "
                         : "") +
+                  openSlur +
+                  deco +
                   sym +
-                  fraction
+                  fraction +
+                  closeSlur
                 );
               })
               .join("");
@@ -987,8 +1028,36 @@ function setupReader(m, s, db) {
       Math.min(len - phase, pedalSpan - (phase % pedalSpan)) * seconds;
     const arc = Math.sin(Math.PI * (((i % 4) + phase / len) / 4));
     const melody = m.n === 25 ? h === 1 : h === 0;
+    const dynScale = expressive ? dynamicLevel(m.n, i) : 1;
+    const isAccomp = version?.value === "accomp";
+    const barLine = bars[i]?.[h] || [];
+    const evIdx = barLine.indexOf(e);
+    const marks = eventMarks(
+      m.n,
+      h,
+      i,
+      bars.length,
+      e,
+      evIdx >= 0 ? evIdx : 0,
+      barLine,
+      isAccomp,
+    );
+    const slurs = expressive ? barSlurs(m.n, h, barLine, isAccomp) : null;
+    const slurEnd = slurs?.closes.has(evIdx) ?? false;
+    const slurOpen = slurs?.opens.has(evIdx) ?? false;
+    const inSlur =
+      slurs &&
+      evIdx >= 0 &&
+      ([...slurs.opens].some((o) => o <= evIdx) &&
+        [...slurs.closes].some((c) => c >= evIdx));
+    const accentBoost = expressive && marks.accent ? 1.28 : 1;
+    const slurTaper = expressive && slurEnd && !slurOpen ? 0.88 : 1;
     const curve = expressive
-      ? (0.79 + 0.26 * arc) * (nocturne && i >= 2 && i < 4 ? 0.76 : 1)
+      ? (0.79 + 0.26 * arc) *
+        dynScale *
+        accentBoost *
+        slurTaper *
+        (nocturne && i >= 2 && i < 4 ? 0.76 : 1)
       : 1;
     const bass = e.tick % pedalSpan === 0 && h === 1;
     e.p.forEach((v, k) => {
@@ -1002,17 +1071,31 @@ function setupReader(m, s, db) {
               ? 0.67
               : 0.58
         : 0.83;
-      const level = (curve * weight) / Math.pow(e.p.length, 0.25);
-      const held =
-        expressive && short ? d * 0.66 : d + Math.min(0.075, d * 0.12);
-      const sustain = pedal.checked ? Math.max(held, remaining) : held;
-      const release = pedal.checked
-        ? v < 55
-          ? 0.82
-          : 0.55
-        : v < 48
-          ? 0.33
-          : 0.19;
+      const level = Math.min(1.35, (curve * weight) / Math.pow(e.p.length, 0.25));
+      const isStaccato = expressive && (short || marks.staccato);
+      const held = isStaccato
+        ? d * 0.42
+        : expressive && slurEnd
+          ? d * 0.82
+          : expressive && inSlur
+            ? d + Math.min(0.11, d * 0.18)
+            : d + Math.min(0.075, d * 0.12);
+      const baseSustain =
+        pedal.checked && !isStaccato ? Math.max(held, remaining) : held;
+      const sustain =
+        expressive && marks.fermata ? baseSustain * 1.75 : baseSustain;
+      const release =
+        expressive && marks.fermata
+          ? 1.15
+          : isStaccato
+            ? 0.09
+            : pedal.checked
+              ? v < 55
+                ? 0.82
+                : 0.55
+              : v < 48
+                ? 0.33
+                : 0.19;
       sound(v, sustain, level, when, release, true);
     });
     timers.push(
