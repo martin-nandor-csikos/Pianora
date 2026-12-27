@@ -2,6 +2,7 @@ import { scales } from "./course";
 import abc from "abcjs";
 import sources from "./sources.json";
 import scores, { time, length, arrangements } from "./repertoire";
+import { jazzAccompaniment } from "./jazz-accomp";
 import { sourceInfo, t } from "./i18n";
 
 import {
@@ -588,10 +589,10 @@ ${out(all).length ? "<p>" + (out(here).length ? t("outsidePassage", { notes: out
 export function reader(m, s) {
   let [a, b] = sectionBounds(m, s);
   return `<div class="notation reader"><div class="controls"><b>${t("bars", { first: a + 1, last: b + 1 })}</b><button id="hear">${t("play")}</button>${bpm()}<label><input id="letters" type="checkbox" checked> ${t("letters")}</label>${volumeControls()}</div>
-<div class="range"><label>${t("fromBar")} <select id="from"></select></label><label>${t("to")} <select id="to"></select></label><label><input type="checkbox" id="loop"> ${t("loop")}</label><label><input id="sustain" type="checkbox"> ${t("sustain")}</label><label><input id="expression" type="checkbox"> ${t("expressive")}</label><select aria-label="${t("hands")}" id="hands"><option>${t("bothHands")}</option><option>${t("rightHand")}</option><option>${t("leftHand")}</option></select><button id="focus">${t("expandScore")}</button></div>
+<div class="range"><label>${t("fromBar")} <select id="from"></select></label><label>${t("to")} <select id="to"></select></label><label><input type="checkbox" id="loop"> ${t("loop")}</label><label><input id="sustain" type="checkbox"> ${t("sustain")}</label><label><input id="expression" type="checkbox"> ${t("expressive")}</label>${m.genre === "jazz" ? `<select aria-label="${t("version")}" id="version"><option value="melody">${t("mainMelody")}</option><option value="accomp">${t("pianoAccompaniment")}</option></select>` : ""}<select aria-label="${t("hands")}" id="hands"><option>${t("bothHands")}</option><option>${t("rightHand")}</option><option>${t("leftHand")}</option></select><button id="focus">${t("expandScore")}</button></div>
 <div class="pages"><button id="prev" aria-label="${t("previousBars")}">‹</button><span id="page"></span><button id="next" aria-label="${t("nextBars")}">›</button><button id="showAll">${t("allBars")}</button><button id="passage">${t("thisSection")}</button></div>
 <div class="rangeAlert"></div><div id="staff"></div><p class="hint">${t("scoreHint")}</p>
-<details class="source"><summary>${t(arrangements.includes(m.n) ? "beginnerArrangement" : "publicDomain")}</summary><p>${t(arrangements.includes(m.n) ? "arrangementDescription" : "publicDomainDescription")} ${sources[m.n]?.[1] ? sourceInfo(sources[m.n][1]) : t("beginnerAccompaniment")}</p></details></div>`;
+<details class="source"><summary>${t(m.genre === "jazz" && arrangements.includes(m.n) ? "jazzStudy" : arrangements.includes(m.n) ? "beginnerArrangement" : "publicDomain")}</summary><p>${t(m.genre === "jazz" && arrangements.includes(m.n) ? "jazzStudyDescription" : arrangements.includes(m.n) ? "arrangementDescription" : "publicDomainDescription")} ${sources[m.n]?.[1] ? sourceInfo(sources[m.n][1]) : m.genre === "jazz" ? "" : t("beginnerAccompaniment")}</p></details></div>`;
 }
 function abcNote(v, flat) {
   let n = spell(v, flat),
@@ -673,9 +674,15 @@ function setupReader(m, s, db) {
       "E♭ minor",
       "D minor",
     ].includes(m.key);
-  let bars = scores[m.n].map((b) =>
-    b.map((h, i) => normalizeHand(h, len, m.n, i)),
-  );
+  let version = $("#version");
+  const buildBars = () => {
+    const raw =
+      version?.value === "accomp"
+        ? jazzAccompaniment(m.n) || scores[m.n]
+        : scores[m.n];
+    return raw.map((b) => b.map((h, i) => normalizeHand(h, len, m.n, i)));
+  };
+  let bars = buildBars();
   let [start, end] = sectionBounds(m, s),
     first = start,
     last = end,
@@ -944,12 +951,22 @@ function setupReader(m, s, db) {
     db.pedal[m.id] = pedal.checked;
     db.expression = style.checked;
     localStorage.pianora = JSON.stringify(db);
-    if (running) running();
+    const wasRunning = running;
+    if (swing) load();
+    if (wasRunning) wasRunning();
   }
   pedal.onchange = style.onchange = saveSound;
   hands.onchange = () => {
     if (running) running();
   };
+  if (version) {
+    version.onchange = () => {
+      silence();
+      bars = buildBars();
+      load();
+      draw();
+    };
+  }
   function strike(e, d, when = audio().currentTime, h = 0, i = 0, elapsed = 0) {
     const expressive = style.checked;
     const seconds = 60 / (db.speed * 12 * m.beatSize);
@@ -1029,16 +1046,25 @@ function setupReader(m, s, db) {
     markBar();
     return t("barPosition", { number: bar + 1, total: bars.length });
   });
+  const swing = [32, 33, 35, 37, 39, 40, 43, 46].includes(m.n);
   function load() {
     let items = [];
     for (let i = first; i <= last; i++) {
       bars[i].forEach((line, h) =>
         line.forEach((e) => {
-          e.position = (i - first) * len + e.tick;
+          const swingShift =
+            swing && style.checked && e.tick % 12 === 6 ? 1.8 : 0;
+          const swingDur =
+            swing && style.checked && e.tick % 12 === 0 && e.duration === 6
+              ? 7.8
+              : swing && style.checked && e.tick % 12 === 6 && e.duration === 6
+                ? 4.2
+                : e.duration;
+          e.position = (i - first) * len + e.tick + swingShift;
           if (e.p.length)
             items.push({
               at: e.position,
-              duration: e.duration,
+              duration: swingDur,
               fire: (d, t, elapsed) => {
                 if (!hands.selectedIndex || hands.selectedIndex === h + 1)
                   strike(e, d, t, h, i, elapsed);

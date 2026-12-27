@@ -448,6 +448,14 @@ const base = require("node:url").pathToFileURL(
     await fullPiece.goto(base + "#path/read/5");
     assert.match(await fullPiece.locator(".content h2").innerText(), /Chords and arpeggios/);
     assert.ok(await fullPiece.locator("#abc .abcjs-note").count());
+    // Verify Jazz 2-version switcher (Main melody vs Piano accompaniment) in EN & HU
+    await fullPiece.goto(base + "#path/p40/2");
+    assert.equal(await fullPiece.locator("#version").inputValue(), "melody");
+    await fullPiece.selectOption("#version", "accomp");
+    assert.ok(await fullPiece.locator("#staff .abcjs-note.abcjs-v0").count());
+    assert.ok(await fullPiece.locator("#staff .abcjs-note.abcjs-v1").count());
+    await fullPiece.selectOption("[data-language]", "hu");
+    assert.equal(await fullPiece.locator("#version option").nth(1).innerText(), "Zongorakíséret");
     await fullPiece.close();
 
     let p = await b.newPage({ viewport: { width: 1376, height: 970 } });
